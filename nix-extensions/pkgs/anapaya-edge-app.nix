@@ -27,11 +27,11 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "anapaya-edge-app";
-  version = "0.9.2";
+  version = "0.9.3";
 
   src = fetchurl {
     url = "https://storage.googleapis.com/edge_app_releases/releases/v${finalAttrs.version}/linux/anapaya-edge-app-v${finalAttrs.version}.deb";
-    hash = "sha256-iRWhoXtANr4mV2H0t7OuHOfLyVQXtCap5ZEwqx68THs=";
+    hash = "sha256-FgMMwGDZXbYmFBnjmVLpL3wPBIQwTM/yUBuSDowd/xs=";
   };
 
   nativeBuildInputs = [autoPatchelfHook dpkg makeWrapper wrapGAppsHook3];
