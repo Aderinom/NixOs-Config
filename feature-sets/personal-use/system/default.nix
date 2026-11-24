@@ -5,5 +5,6 @@
     ./02-tailscale.nix
     ./03-tarkov.nix
     ./04-steamvr.nix
+    ./05-sunshine.nix
   ];
 }
