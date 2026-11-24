@@ -44,7 +44,7 @@
   "git.openRepositoryInParentFolders": "always",
   "git.confirmSync": false,
   "git.replaceTagsWhenPull": true,
-  "diffEditor.ignoreTrimWhitespace": false,
+  "diffEditor.ignoreTrimWhitespace": true,
   "redhat.telemetry.enabled": false,
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
@@ -104,6 +104,7 @@
     "workhost-tail": "linux",
     "TV": "linux",
     "tv": "linux",
+    "tv-box": "linux"
   },
   "editor.tabSize": 2,
   "editor.detectIndentation": true,
@@ -166,7 +167,6 @@
     "https://developer.microsoft.com/json-schemas/": true,
     "https://biomejs.dev": true,
   },
-  "claudeCode.preferredLocation": "panel",
   "diffEditor.renderSideBySide": true,
   "claudeCode.hideOnboarding": true,
   "intellij.region": "europe",
@@ -194,4 +194,6 @@
   },
   "workbench.sideBar.location": "right",
   "workbench.colorTheme": "Dark Modern",
+  "sarif-viewer.connectToGithubCodeScanning": "off",
+  "claudeCode.preferredLocation": "panel",
 }
