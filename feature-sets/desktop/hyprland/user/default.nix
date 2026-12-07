@@ -9,6 +9,7 @@
     ./waybar
     ./wofi
     ./pywal
+    ./thunar.nix
     ./udiskie.nix
     ./wlogout.nix
   ];

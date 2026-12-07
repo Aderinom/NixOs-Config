@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   pkgs,
   config,
   vars,
@@ -27,6 +28,8 @@ in {
     # Let hypr directly source the file from the nix flake
     source = "${hyprDir}/hyprland-dyn.conf";
     "$scriptsDir" = scriptsDir;
+    # Browser of the SUPER+C scratchpad.
+    "$browser" = lib.mkDefault "firefox";
     env = "HYPRCURSOR_THEME,rose-pine-hyprcursor";
     input = {
       kb_layout = vars.kbdLayout;
@@ -48,7 +51,6 @@ in {
 
     gnome-disk-utility
 
-    nautilus
     hyprcursor
     hyprlock
     hypridle

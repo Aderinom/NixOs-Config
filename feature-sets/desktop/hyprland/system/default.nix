@@ -33,4 +33,9 @@ in {
   security.pam.services.hyprlock = {};
 
   services.gvfs.enable = true;
+
+  programs.thunar.enable = true;
+  programs.thunar.plugins = [pkgs.thunar-archive-plugin];
+  # Thumbnails in Thunar.
+  services.tumbler.enable = true;
 }
