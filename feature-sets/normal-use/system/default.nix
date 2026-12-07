@@ -13,6 +13,7 @@
     ./19-logitech.nix
     ./21-disk-tuning.nix
     ./22-ddcutil.nix
+    ./23-v4l2loopback.nix
     ./98-programs.nix
   ];
 
