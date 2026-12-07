@@ -2,14 +2,14 @@
 # Keep the state versions at the release this machine was installed with:
 # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
 {
-  # TODO: check the feature sets for the laptop.
   features = {
     desktop.hyprland = true;
     normal-use = true;
     claude = true;
+    personal-use = true;
+    ctf = true;
   };
 
-  # TODO: copy both state versions from the flake-variables.nix on the laptop.
-  nix-state-version = throw "hosts/dev-dev/vars.nix: set nix-state-version";
-  home-mgr-state-version = throw "hosts/dev-dev/vars.nix: set home-mgr-state-version";
+  nix-state-version = "25.05";
+  home-mgr-state-version = "25.05";
 }
