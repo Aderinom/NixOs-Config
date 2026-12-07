@@ -6,5 +6,6 @@
     ./03-tarkov.nix
     ./04-steamvr.nix
     ./05-sunshine.nix
+    ./06-mullvad.nix
   ];
 }
