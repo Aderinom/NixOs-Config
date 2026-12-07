@@ -30,7 +30,10 @@
     "x-scheme-handler/unknown" = "chromium-browser.desktop";
   };
 
-  home-manager.users.akelbsch.wayland.windowManager.hyprland.settings."$browser" = "chromium";
+  home-manager.users.akelbsch.wayland.windowManager.hyprland.settings = {
+    "$browser" = "chromium";
+    "$messenger" = "slack";
+  };
 
   systemd.tmpfiles.rules = [
     "L+ /opt/google/chrome/chrome - - - - ${pkgs.chromium}/bin/chromium"

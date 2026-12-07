@@ -30,6 +30,8 @@ in {
     "$scriptsDir" = scriptsDir;
     # Browser of the SUPER+C scratchpad.
     "$browser" = lib.mkDefault "firefox";
+    # Messenger of the SUPER+M scratchpad.
+    "$messenger" = lib.mkDefault "discord";
     env = "HYPRCURSOR_THEME,rose-pine-hyprcursor";
     input = {
       kb_layout = vars.kbdLayout;
