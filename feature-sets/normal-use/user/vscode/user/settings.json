@@ -103,6 +103,7 @@
     "strato-tail": "linux",
     "workhost-tail": "linux",
     "TV": "linux",
+    "tv": "linux",
   },
   "editor.tabSize": 2,
   "editor.detectIndentation": true,
@@ -126,7 +127,6 @@
   "cue.formatTool": "cue fmt",
   "errorLens.enabledDiagnosticLevels": ["error", "info"],
   "typescript.updateImportsOnFileMove.enabled": "always",
-  "workbench.colorTheme": "Dark Modern",
   "hexeditor.columnWidth": 4,
   "hexeditor.showDecodedText": false,
   "hexeditor.defaultEndianness": "little",
@@ -193,4 +193,5 @@
     ],
   },
   "workbench.sideBar.location": "right",
+  "workbench.colorTheme": "Dark Modern",
 }
