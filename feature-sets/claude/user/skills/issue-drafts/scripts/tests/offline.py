@@ -114,6 +114,59 @@ class Drafts(Folder):
         self.assertEqual((again.issue, again.updated, again.body), (31, "2026-01-01T00:00:00Z", "Beta."))
 
 
+class Images(Folder):
+    """Local images in a body, and the URLs that `apply` writes back."""
+
+    BODY = "See ![a](../img/a.png), ![web](https://x/y.png), ![b](b.png), and ![a again](../img/a.png).\n"
+
+    def draft(self):
+        path = self.write("12-top.sub/01-a.md", 'title: "x: a"\nissue: https://github.com/o/r/issues/30', self.BODY)
+        return issues.Draft(path, "01", None)
+
+    def test_images_skip_urls_and_repeats(self):
+        self.assertEqual(self.draft().images, ["../img/a.png", "b.png"])
+
+    def test_set_body_keeps_front_matter(self):
+        draft = self.draft()
+        draft.set_body("New.\n")
+        again = issues.Draft(draft.path, "01", None)
+        self.assertEqual((again.issue, again.title, again.body), (30, "x: a", "New.\n"))
+
+    def test_uploaded_pairs_images_in_order(self):
+        remote_body = "See ![a](https://u/1), ![web](https://x/y.png), ![b](https://u/2), and ![a again](https://u/3)."
+        expected = "See ![a](https://u/1), ![web](https://x/y.png), ![b](https://u/2), and ![a again](https://u/3).\n"
+        self.assertEqual(issues.uploaded(self.BODY, remote_body), expected)
+
+    def test_uploaded_stops_on_other_count(self):
+        with self.assertRaises(SystemExit):
+            issues.uploaded(self.BODY, "![a](https://u/1)")
+
+    def test_with_body_attaches_from_the_draft_folder(self):
+        draft = self.draft()
+        sync = issues.Sync(issues.Tree(os.path.join(self.folder, "12-top.sub")), REPO, None)
+        with mock.patch.object(issues, "gh", return_value="") as gh:
+            sync.with_body(draft, ["issue", "edit", "30"])
+        args, kwargs = gh.call_args
+        self.assertEqual(args[-4:], ("--attach", "../img/a.png", "--attach", "b.png"))
+        self.assertEqual(kwargs["cwd"], os.path.dirname(os.path.abspath(draft.path)))
+
+    def test_take_uploads_writes_the_urls(self):
+        draft = self.draft()
+        sync = issues.Sync(issues.Tree(os.path.join(self.folder, "12-top.sub")), REPO, None)
+        uploaded_body = "See ![a](https://u/1), ![web](https://x/y.png), ![b](https://u/2), and ![a again](https://u/3)."
+        with mock.patch.object(issues.Remote, "fetch", return_value=remote(30, body=uploaded_body)):
+            sync.take_uploads(draft)
+        again = issues.Draft(draft.path, "01", None)
+        self.assertEqual((again.images, issues.normalize(again.body)), ([], uploaded_body))
+
+    def test_plan_notes_the_uploads(self):
+        self.draft()
+        sync = issues.Sync(issues.Tree(os.path.join(self.folder, "12-top.sub")), REPO, None)
+        with mock.patch.object(issues.Remote, "fetch", return_value=remote(30, title="x: a")):
+            changes, _ = sync.plan()
+        self.assertTrue(changes[0].text.endswith("upload 2 images"))
+
+
 class Compare(Folder):
     """The changes that `plan` finds, with a fake GitHub."""
 
@@ -200,6 +253,19 @@ class Check(Folder):
     def test_unread_line(self):
         self.write("12-top.sub/01-a.md", self.front("https://github.com/o/r/issues/30") + "\nassignees: alice", "Body.")
         self.assertIn("cannot read `assignees: alice`", self.problems())
+
+
+    def test_missing_image(self):
+        self.write("12-top.sub/01-a.md", self.front("https://github.com/o/r/issues/30"), "![a](a.png)")
+        self.assertIn("the image `a.png` does not exist", self.problems())
+
+    def test_referenced_image_among_the_drafts(self):
+        self.write("12-top.sub/01-a.md", self.front("https://github.com/o/r/issues/30"), "![a](a.png)")
+        self.write("12-top.sub/a.png", "", "")
+        self.write("12-top.sub/b.png", "", "")
+        problems = self.problems()
+        self.assertNotIn("a.png", problems)
+        self.assertIn("b.png: the name is not", problems)
 
 
 class BoardRace(unittest.TestCase):

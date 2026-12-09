@@ -138,6 +138,11 @@ One or two sentences.
 - The script writes `issue` and `updated`.
 - In the body, `#ref:<path>` names another draft, for example
   `#ref:../02-<slug>.md`. GitHub shows the issue number in its place.
+- To show an image, write `![alt](<path>)` with the path of a local file,
+  relative to the draft. The image then shows in the local preview too.
+- `apply` uploads each local image with `gh --attach`, which needs gh
+  2.99.0 or newer. Then it writes the URL of the upload into the draft.
+- An image can sit next to the drafts or outside their folder.
 - Write the scope as requirements. A checked item says what the issue needs,
   not what somebody did.
 - Use a checkbox only for a task. Write facts, findings, and context as
@@ -200,7 +205,8 @@ python3 <skill folder>/scripts/issues.py plan <folder> --repo <owner/repo>
 
 `plan` compares the drafts with GitHub and writes nothing. It lists each
 change that `apply` makes: create, title, body, labels, assignees, move,
-Status, Priority, block, unblock, reopen, and close.
+Status, Priority, block, unblock, reopen, and close. A create or a body
+change also shows the count of images that it uploads.
 
 A move or a block that waits for a new draft shows `new <tree number>` in
 place of the issue number.

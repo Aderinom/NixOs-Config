@@ -14,6 +14,7 @@ takes the path of the board race.
 """
 
 import argparse
+import base64
 import json
 import os
 import shutil
@@ -27,6 +28,8 @@ sys.path.insert(0, SCRIPTS)
 
 import issues  # noqa: E402
 
+# A PNG of 1x1 pixel. Each image gets its own last byte, so that GitHub sees two files.
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 SECTIONS = "## Goal\n\nA test issue.\n\n## Scope\n\n- [ ] Nothing.\n\n## Definition of done\n\n- [ ] Nothing.\n"
 
 
@@ -138,6 +141,8 @@ def drafted_issues(work):
     numbers = set()
     for root, _, files in os.walk(work):
         for name in files:
+            if not name.endswith(".md"):
+                continue
             match = issues.URL.search(issues.Draft(os.path.join(root, name), "00", None).meta.get("issue", ""))
             if match:
                 numbers.add(int(match.group("number")))
@@ -160,12 +165,18 @@ def main():
     print(f"root #{root}, work folder {work}")
 
     try:
-        # Write a tree with a sub-issue, a blocker, and a reference.
+        # Write two images outside the drafts.
+        os.makedirs(os.path.join(work, "img"))
+        for index, name in enumerate(("create.png", "edit.png")):
+            with open(os.path.join(work, "img", name), "wb") as image:
+                image.write(PNG + bytes([index]))
+
+        # Write a tree with a sub-issue, a blocker, a reference, and an image.
         folder = os.path.join(work, f"{root}-run.sub")
         write(os.path.join(folder, "01-alpha.md"), {
             "title": '"test: alpha"', "labels": ["area/docs"], "parent": f'"#{root}"',
             "status": "Todo", "priority": "high", "assignees": [], "issue": "",
-        })
+        }, SECTIONS + "\n![create](../img/create.png)\n")
         write(os.path.join(folder, "01-alpha.sub", "01-alpha-child.md"), {
             "title": '"test: alpha child"', "labels": [], "parent": '"../01-alpha.md"',
             "status": "Todo", "assignees": ["@me"], "issue": "",
@@ -178,6 +189,7 @@ def main():
         # Plan and apply the new tree.
         code, out = run.script("plan", folder)
         run.expect("plan lists three creates", code == 0 and out.count("create ") == 3, out)
+        run.expect("plan notes the upload", "upload 1 image" in out, out)
         code, out = run.script("apply", folder)
         run.expect("apply of new drafts succeeds", code == 0, out)
         tree = issues.Tree(folder)
@@ -196,10 +208,21 @@ def main():
         run.expect("@me assigns the gh user", c.assignees == [me], c.assignees)
         run.expect("beta is blocked by alpha", b.blocked_by == [f"{run.repo}#{alpha}"], b.blocked_by)
         run.expect("the #ref resolves", f"See #{child}." in b.body, b.body)
+        run.expect("create uploads the image", "![create](https://github.com/user-attachments/" in a.body, a.body)
+        run.expect("create writes the URL into the draft", issues.Tree(folder).drafts[0].images == [], issues.Tree(folder).drafts[0].body)
 
         # A second plan finds nothing to do.
         code, out = run.script("plan", folder)
         run.expect("plan after apply has no changes", code == 0 and "no changes" in out, out)
+
+        # Add an image to the body of the child.
+        child_draft = os.path.join(folder, "01-alpha.sub", "01-alpha-child.md")
+        with open(child_draft, "a", encoding="utf-8") as out_file:
+            out_file.write("\n![edit](../../img/edit.png)\n")
+        code, out = run.script("apply", folder)
+        run.expect("a body edit uploads the image", code == 0 and "![edit](https://github.com/user-attachments/" in run.remote(child).body, out)
+        code, out = run.script("plan", folder)
+        run.expect("plan after the upload has no changes", code == 0 and "no changes" in out, out)
 
         # Export the tree.
         exported = os.path.join(work, "export")

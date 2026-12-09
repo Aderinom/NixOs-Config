@@ -23,6 +23,10 @@ last draft.
 
 The board is the project of the parent issue, or the one that `--project`
 names.
+
+A body can reference a local image, as in `![alt](../img/a.png)`, with a path
+from the folder of the draft. `apply` uploads it with `gh --attach`, which
+needs gh 2.99.0 or newer. Then it writes the URL of the upload into the draft.
 """
 
 from __future__ import annotations
@@ -44,6 +48,9 @@ FILE = re.compile(r"^(?P<prefix>\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
 URL = re.compile(r"^https://github\.com/(?P<repo>[\w.-]+/[\w.-]+)/issues/(?P<number>\d+)/?$")
 REF = re.compile(r"#ref:(\S+?\.md)")
 BLOCKER = re.compile(r"^(?:(?P<repo>[\w.-]+/[\w.-]+))?#(?P<number>\d+)$")
+IMAGE = re.compile(r"!\[(?P<alt>[^\]]*)\]\((?P<path>[^)\s]+)\)")
+# A link with a scheme, such as `https:`, is no local file.
+SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 SECTIONS = ("## Goal", "## Scope", "## Definition of done")
 KEYS = ("title", "labels", "parent", "status", "issue")
 KNOWN = ("title", "labels", "parent", "status", "priority", "assignees", "blocked_by", "state", "updated", "issue")
@@ -115,6 +122,20 @@ class Draft:
             return None
 
         return int(match.group("number"))
+
+    @property
+    def images(self):
+        """The paths of the local images in the body, each once, in the order of the body."""
+        paths = [match.group("path") for match in IMAGE.finditer(self.body) if not SCHEME.match(match.group("path"))]
+        return list(dict.fromkeys(paths))
+
+    def set_body(self, body):
+        """Replaces the body in the file, and keeps the front matter."""
+        match = re.match(r"^(---\n.*?\n---\n\n?)", self.text, re.S)
+        self.text = match.group(1) + body
+        self.meta, self.body, self.unread = parse(self.text)
+        with open(self.path, "w", encoding="utf-8") as out:
+            out.write(self.text)
 
     def set_meta(self, key, value):
         """Writes `key: value` into the front matter of the file."""
@@ -289,8 +310,8 @@ class Tree:
         return keys, pending
 
 
-def gh(*args):
-    result = subprocess.run(["gh", *args], capture_output=True, text=True)
+def gh(*args, cwd=None):
+    result = subprocess.run(["gh", *args], capture_output=True, text=True, cwd=cwd)
     if result.returncode != 0:
         # A board needs the project scope, which `gh auth login` does not grant.
         hint = "\nRun `gh auth refresh -s project`." if "INSUFFICIENT_SCOPES" in result.stderr else ""
@@ -384,6 +405,26 @@ class Remote:
 def normalize(body):
     """A body with Unix line ends and no whitespace at its ends."""
     return body.replace("\r\n", "\n").strip()
+
+
+def uploaded(local, remote):
+    """`local` with each local image path replaced by the URL at the same place in `remote`.
+
+    `gh --attach` replaces each local path in place, so the images of both bodies pair up in order.
+    Exits if the count of images differs.
+    """
+    local_images = list(IMAGE.finditer(local))
+    remote_images = list(IMAGE.finditer(remote))
+    if len(local_images) != len(remote_images):
+        sys.exit(f"the body on GitHub has {len(remote_images)} images, the draft has {len(local_images)}. Copy the URLs by hand.")
+
+    # Replace from the end, so that the earlier positions stay valid.
+    body = local
+    for mine, theirs in reversed(list(zip(local_images, remote_images))):
+        if SCHEME.match(mine.group("path")):
+            continue
+        body = body[: mine.start("path")] + theirs.group("path") + body[mine.end("path") :]
+    return body
 
 
 class Board:
@@ -551,6 +592,11 @@ def check(tree, repo, board):
         for entry in draft.blocked_by or []:
             if not BLOCKER.match(entry) and not tree.target(draft, entry):
                 problems.append(f"{where}: the blocker `{entry}` is not `#<n>`, `<owner>/<repo>#<n>`, or the path of a draft")
+
+        # Check that each local image exists, so that `apply` can upload it.
+        for path in draft.images:
+            if not os.path.isfile(os.path.join(os.path.dirname(draft.path), path)):
+                problems.append(f"{where}: the image `{path}` does not exist")
         return problems
 
     problems = []
@@ -558,10 +604,11 @@ def check(tree, repo, board):
     if board and not board.status.id:
         problems.append(f"{board.title} has no Status field")
 
-    # Check the names of the files and the folders.
+    # Check the names of the files and the folders. An image that a draft references can sit among the drafts.
+    images = {os.path.normpath(os.path.join(os.path.dirname(draft.path), path)) for draft in tree.walk() for path in draft.images}
     for root, dirs, files in os.walk(tree.folder):
         for name in files:
-            if not FILE.match(name):
+            if not FILE.match(name) and os.path.normpath(os.path.join(root, name)) not in images:
                 problems.append(f"{os.path.join(root, name)}: the name is not `NN-<slug>.md`")
         for name in dirs:
             if not name.endswith(".sub") or not os.path.isfile(os.path.join(root, name[:-4] + ".md")):
@@ -690,7 +737,7 @@ class Sync:
         fields = ", ".join(value for value in (draft.status, draft.priority) if value)
         blockers = [short(key, self.repo) for key in keys] + [f"new {number}" for number in pending]
         blocked = f"  blocked by {', '.join(blockers)}" if blockers else ""
-        text = f"create   {draft.number}  {draft.title}  under {where}  [{fields}]{blocked}"
+        text = f"create   {draft.number}  {draft.title}  under {where}  [{fields}]{blocked}{uploads(draft)}"
 
         def run():
             # Create the issue.
@@ -701,6 +748,7 @@ class Sync:
                 args += ["--assignee", assignee]
             url = self.with_body(draft, args)
             draft.set_meta("issue", url)
+            self.take_uploads(draft)
 
             # Attach it to its parent, which the tree order created before.
             parent = self.tree.parent_of(draft)
@@ -745,7 +793,11 @@ class Sync:
         # The body.
         body = normalize(self.tree.body_of(draft))
         if body != remote.body:
-            changes.append(Change(UPDATE, draft, f"body     #{number}  {diffstat(remote.body, body)}", lambda: self.with_body(draft, ["issue", "edit", str(number), "--repo", self.repo]), (number,)))
+            def run():
+                self.with_body(draft, ["issue", "edit", str(number), "--repo", self.repo])
+                self.take_uploads(draft)
+
+            changes.append(Change(UPDATE, draft, f"body     #{number}  {diffstat(remote.body, body)}{uploads(draft)}", run, (number,)))
 
         # The labels.
         if draft.labels is not None:
@@ -799,12 +851,23 @@ class Sync:
         return changes
 
     def with_body(self, draft, args):
-        """Runs `gh <args> --body-file <file>` with the body of `draft`, and returns its output."""
+        """Runs `gh <args> --body-file <file>` with the body of `draft`, and returns its output.
+
+        Each local image goes along with `--attach`. gh runs in the folder of the draft, so the paths of the body name the files.
+        """
+        attach = [arg for path in draft.images for arg in ("--attach", path)]
         with tempfile.NamedTemporaryFile("w", suffix=".md") as body:
             body.write(self.tree.body_of(draft))
             body.flush()
-            output = gh(*args, "--body-file", body.name)
+            output = gh(*args, "--body-file", body.name, *attach, cwd=os.path.dirname(os.path.abspath(draft.path)))
         return output
+
+    def take_uploads(self, draft):
+        """Writes the URLs of the uploaded images into the draft, in place of the local paths."""
+        if not draft.images:
+            return
+        remote = Remote.fetch(self.repo, draft.issue, self.board)
+        draft.set_body(uploaded(draft.body, remote.body))
 
     def move(self, number, parent):
         """Makes `number` a sub-issue of `parent`, and takes it from its old parent."""
@@ -834,6 +897,13 @@ class Sync:
                 continue
             remote = Remote.fetch(self.repo, number, self.board)
             drafts[number].set_meta("updated", remote.updated)
+
+
+def uploads(draft):
+    """The note on the images that a change uploads, or an empty string."""
+    count = len(draft.images)
+    note = f"  upload {count} image{'s' if count > 1 else ''}" if count else ""
+    return note
 
 
 def short(key, repo):
