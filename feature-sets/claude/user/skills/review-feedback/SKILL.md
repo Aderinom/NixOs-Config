@@ -63,11 +63,11 @@ discussions without a file first.
 ````markdown
 <!-- markdownlint-disable MD013 MD035 -->
 
-# Review of PR #31791
+# Review of PR #1234
 
-[#31791] · reviewers: bunert
+[#1234] · reviewers: alice
 
-Last reviews: bunert at `5b9c7028a2` (2026-11-18)
+Last reviews: alice at `3f2a9c1e07` (2026-11-18)
 
 | #    | Where          | Topic                  | Reply |
 | ---- | -------------- | ---------------------- | ----- |
@@ -80,7 +80,7 @@ Last reviews: bunert at `5b9c7028a2` (2026-11-18)
 
 [R2 thread] · [R2 code at review] · [R2 local file]
 
-### bunert [blocking]
+### alice [blocking]
 
 ```rust
 let (source, destination) = match ForwardedHeader::from_headers(req.headers()) {
@@ -95,7 +95,7 @@ let (source, destination) = match ForwardedHeader::from_headers(req.headers()) {
 
 <!-- Links -->
 
-[#31791]: <review url>
+[#1234]: <review url>
 [R2]: #r2-servicers222-spoofed-forby
 [R2 thread]: <discussion url>
 [R2 code at review]: <github blob url at the revision sha>#L222
@@ -141,9 +141,9 @@ If a chat answer and the state file disagree, ask the user.
 After the user agrees, write `TODO.md`:
 
 ```markdown
-# TODO: review of PR #31791
+# TODO: review of PR #1234
 
-1. [ ] Small fixes: WAP wording, misplaced doc comment, tuple type (R3, R9, R10)
+1. [ ] Small fixes: README wording, misplaced doc comment, tuple type (R3, R9, R10)
 2. [ ] Reject more than one `Forwarded` element (R6)
 3. [ ] Add the parser tests that the review asks for (R5, R7)
 4. [ ] Update the PR description

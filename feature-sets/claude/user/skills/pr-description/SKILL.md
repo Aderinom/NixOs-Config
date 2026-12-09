@@ -77,14 +77,14 @@ Rules:
 - Name the component or type. Do not name single files, functions, or line
   counts.
 - Do not explain how the component works.
-- If the PR touches several crates, prefix an item with its crate in
-  parentheses, for example `(sciparse): ...`.
+- If the PR touches several packages, prefix an item with its package in
+  parentheses, for example `(parser): ...`.
 - Leave out behavior, caching, defaults, limits, and reasons. The reviewer
   reads the diff for those.
 - No sections for testing, motivation, or screenshots, unless the user asks
   for them.
-- Write crate names, paths, and code identifiers in backticks, for example
-  `scion-stack` or `ScionTxtDnsResolver::builder`.
+- Write package names, paths, and code identifiers in backticks, for
+  example `http-client` or `Client::builder`.
 - Never add an attribution footer. Never write
   `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 
@@ -92,9 +92,8 @@ Rules for `Behavior changes:` and the `BREAKING CHANGE:` footer:
 
 - If a caller, a user, or an operator sees a different result, add
   `Behavior changes:`. Name the component and the new behavior.
-- Count only the API that the users of a crate are meant to call. Internal
-  units that are `pub` for the workspace, such as the WAP control plane, do
-  not count.
+- Count only the API that the users of a package are meant to call.
+  Internal units that are public only for the workspace do not count.
 
   If unsure, ask.
 - Before you decide that nothing breaks, check each changed dependency of a
@@ -121,37 +120,37 @@ Example:
 ```
 Behavior changes:
 
-- Connect clients and servers no longer accept zstd compression
+- HTTP clients and servers no longer accept gzip compression
 
-BREAKING CHANGE: scion-stack moves to hickory 0.26.
-- ScionTxtDnsResolver::from_builder takes ResolverBuilder<TokioRuntimeProvider> from hickory 0.26
+BREAKING CHANGE: http-client moves to rustls 0.23.
+- Client::with_tls takes a ClientConfig from rustls 0.23
 ```
 
 ## Examples
 
 ```
-refactor: fully replace scion-proto with sciparse
+refactor: replace the hand-written parser with nom
 
 Changes:
 
-- Replaced scion-proto with sciparse in the SCION endhost SDK and downstream tools
-- Migrated path, address, and packet types to the sciparse API
-- Changed most usages of ScionSocketAddr to ScionSocketIpAddr
-```
-
-```
-Changes:
-
-- Replaced scion-proto in segment-lister
+- Replaced the hand-written parser with nom in the config loader and the CLI
+- Migrated the token, span, and error types to the nom API
+- Changed most usages of RawSpan to Span
 ```
 
 ```
 Changes:
 
-- Fully replaced the scion-proto dependency from endhost-api models
-- Replaced many instances of scion-proto IsdAsn usage
-- Implemented conversion functions from scion-proto to sciparse
-- Added some missing functions in sciparse
+- Replaced the old parser in the import tool
+```
+
+```
+Changes:
+
+- Removed the old parser from the API models
+- Replaced many usages of the old Token type
+- Implemented conversions from the old types to the nom types
+- Added missing combinators to the parser package
 ```
 
 ## Too much detail
@@ -159,13 +158,13 @@ Changes:
 Wrong. The items explain the behavior:
 
 ```
-- Added a DnsManager to the WAP control plane. It caches TSAR resolutions as the union of all DNS answers, refreshes a name on request, and also caches answers without SCION addresses and failed lookups.
-- Implemented the ResolveDomain endpoint, which returns the gateway ISD-ASes for a <wap-namespace>.<customer-domain> name, and renamed the RPC from resolveDomain to ResolveDomain.
+- Added a DnsCache to the gateway. It stores each answer as the union of all DNS replies, refreshes a name on request, and also caches failed lookups.
+- Implemented the ResolveName endpoint, which returns the upstream addresses for a <service>.<domain> name, and renamed the RPC from resolveName to ResolveName.
 ```
 
 Right. The items name the change only:
 
 ```
-- Added a DnsManager to the WAP control plane
-- Implemented the ResolveDomain endpoint
+- Added a DnsCache to the gateway
+- Implemented the ResolveName endpoint
 ```

@@ -276,7 +276,7 @@ class ExportSingle(Folder):
 class Helpers(unittest.TestCase):
 
     def test_slug(self):
-        self.assertEqual(issues.slug("endhost/web: 02.01 Add a WAP, now!"), "add-a-wap-now")
+        self.assertEqual(issues.slug("api/web: 02.01 Add a cache, now!"), "add-a-cache-now")
 
     def test_slug_length(self):
         self.assertLessEqual(len(issues.slug("c: " + "word " * 30)), 60)

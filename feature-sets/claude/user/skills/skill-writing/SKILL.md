@@ -16,6 +16,14 @@ The text of a skill follows `~/.claude/rules/writing.md`. For evals and for the 
 
 Propose the name of a new skill before you create its folder. Use a short common word for the task, such as `retro` or `cleanup`.
 
+## Project content
+
+The skills load in every repository, so they hold nothing from one project.
+
+- Do not name the packages, types, components, hosts, PRs, or people of a project, also not in an example.
+- Build each example from made-up names, such as `http-client` or `DnsCache`, or from well-known public packages, such as `rustls`.
+- Put the facts of one project in the `CLAUDE.md` or a skill of that project.
+
 ## Frontmatter
 
 ```yaml

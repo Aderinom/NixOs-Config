@@ -51,7 +51,7 @@ The docstring of the script says when a thread waits for us.
 ## Rules
 
 - Name a review after the branch and the purpose, for example
-  `wap-accounting-review`.
+  `rate-limit-review`.
 - Run `use` before the first `add` of a review, so the user sees the
   threads. Tell the user the name of the review.
 - Write only through the script. Never edit or rewrite a log.

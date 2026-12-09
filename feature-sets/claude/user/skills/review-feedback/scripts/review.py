@@ -563,7 +563,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     for name, func in (("pull", pull), ("post", post)):
         command = sub.add_parser(name)
-        command.add_argument("pr", help="owner/repo/number, for example Anapaya/scion/31791")
+        command.add_argument("pr", help="owner/repo/number, for example acme/widgets/1234")
         command.add_argument("--file", help="the REVIEW.md to use")
         if name == "pull":
             command.add_argument("--open-only", action="store_true", help="put no done thread on the code")

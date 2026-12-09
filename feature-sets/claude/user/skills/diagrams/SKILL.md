@@ -104,7 +104,7 @@ customer keeps the rectangle.
   source to `1` at the target.
 - If an edge carries nested protocols, write the stack as a label with
   one line per layer, the innermost layer on top. Example: `TLS`,
-  `CONNECT tunnel`, `QUIC`, `SCION/UDP`. Widen the gap for it, and move
+  `CONNECT tunnel`, `QUIC`, `UDP`. Widen the gap for it, and move
   the label along the edge if it touches a border.
 - If two relations connect the same two boxes, put them on one edge with
   a two-line label.
@@ -154,13 +154,13 @@ customer keeps the rectangle.
     right edge of its boxes (`exitX` and `entryX` of about `0.9`). The
     title sits at the top left, so a centered line crosses it.
   - If one component has two sides, for example a router with a side for
-    the endhosts and a side for the network, draw two boxes that share the
+    the hosts and a side for the network, draw two boxes that share the
     column width, with a 20 px gap. Pin each edge to the side it belongs to.
 
     Put a small arrow (`endSize=6`) in the gap, from one side to the other.
     Mirror the halves where the flow enters from the other direction.
-  - If boxes in a container share a role, for example the SCION
-    endpoints of an AS, group them in a box of their own inside it. Give
+  - If boxes in a container share a role, for example the worker
+    nodes of a cluster, group them in a box of their own inside it. Give
     the group a dashed grey outline and a slightly darker grey fill, so it
     does not look like an owner.
   - Leave at least 30 px between a nested container, with its stack, and
@@ -173,7 +173,7 @@ customer keeps the rectangle.
     center of its column.
   - A unit above the bar attaches to its top. A unit below attaches to
     its bottom.
-- Draw a network, for example the Internet or the SCION network, with a
+- Draw a network, for example the Internet or a VPN, with a
   darker grey fill (`#ececec`) and a dashed grey outline. It then stands
   apart from the containers.
 - If a connection runs through a network, draw the network as a shape

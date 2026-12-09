@@ -76,7 +76,7 @@ push.
 4. Add a section for the commit to the log:
 
    ```markdown
-   ## 2/6 `9af1c12653` endhost/public: add Kani proofs for the sciparse parse path
+   ## 2/6 `4c7e2b9d10` parser: add fuzz tests for the header parser
    ```
 
 5. Wait for the user. The user reads the staged and the unstaged changes in
