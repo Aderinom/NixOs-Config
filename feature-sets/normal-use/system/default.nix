@@ -14,6 +14,7 @@
     ./21-disk-tuning.nix
     ./22-ddcutil.nix
     ./23-v4l2loopback.nix
+    ./24-localsend.nix
     ./98-programs.nix
   ];
 
