@@ -1,6 +1,9 @@
 ---
 name: commit-review
 description: Walk a branch commit by commit for a review. Stop at each commit, collect the findings of the user from chat and from REVIEW comments in the code, fix each finding at once or log it, and fold the logged fixes into their commits at the end. Use when the user asks to review a branch commit by commit, to walk through the commits of a branch, or to fix things in older commits of a branch.
+metadata:
+  group: Review
+  summary: Walks a branch commit by commit and folds the fixes into their commits.
 ---
 
 # Commit review

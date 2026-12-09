@@ -1,0 +1,70 @@
+---
+name: skill-writing
+description: Write or change a skill of the user, with its frontmatter, its folder layout, and its scripts and their tests, then rebuild the README of the skills folder. Use when the user asks to create, change, rename, or remove a skill, or approves a script for a skill.
+metadata:
+  group: Skills and rules
+  summary: Writes or changes a skill and its scripts, then rebuilds this README.
+---
+
+# Skill writing
+
+The skills live in the nix config of the user, in `feature-sets/claude/user/skills/`. `~/.claude/skills` only links to that folder, so edit the target.
+
+The text of a skill follows `~/.claude/rules/writing.md`. For evals and for the tuning of a description, load `skill-creator`.
+
+## New skill
+
+Propose the name of a new skill before you create its folder. Use a short common word for the task, such as `retro` or `cleanup`.
+
+## Frontmatter
+
+```yaml
+---
+name: test-writing
+description: Plan and write the tests of a unit. Lists the cases first. Use when the user asks to write, add, or plan tests.
+metadata:
+  group: Write and check code
+  summary: Lists the test cases of a unit, agrees on them, then writes the tests.
+---
+```
+
+- `name` is the name of the folder.
+- `description` decides when the skill loads. Say what the skill does, then "Use when" with the requests that trigger it.
+- If another skill covers a near case, name it in the description: "For a PR of someone else, use peer-review."
+- `metadata.group` is one of the groups in `GROUPS` of `scripts/skills.py`. If no group fits, add one there.
+- If other skills load the skill more often than the user asks for it, its group is `Utilities`.
+- `metadata.summary` is one sentence for the README. It holds no `|`.
+
+## Layout
+
+```text
+<skill>/
+  SKILL.md
+  scripts/
+    <tool>.py         one script per tool, with its commands as subcommands
+    tests/
+      <tool>.py       the tests of the script
+```
+
+The skill text calls a script with `python3 -I`. A script uses the standard library only, so it runs without a virtual env.
+
+## Scripts
+
+- Give each command that writes or sends something a dry run, for example `--check` or `--dry-run`. The dry run prints the result and changes nothing.
+- The module doc lists the commands with their flags, and the rules that the input must follow.
+- If a script reads or writes a file format of its own, parse the input into a model. Serialize the model to each output format.
+- Do not edit the input text into the output, for example with `sed` or regex replacements.
+- Give each script tests that need no network. For a model, test that the output reads back into the same model.
+- Run the tests with `python3 tests/<tool>.py` from the `scripts/` folder.
+
+## After each change
+
+Rebuild the README of the skills folder:
+
+```bash
+python3 -I ~/.claude/skills/skill-writing/scripts/skills.py readme
+```
+
+If a skill breaks a frontmatter rule, the command lists the problems and writes nothing. `--check` prints the diff and writes nothing.
+
+Extra skills of other feature sets come in through `myConfig.claude.extraSkills` as links, so the README leaves them out.

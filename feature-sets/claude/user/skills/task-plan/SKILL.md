@@ -1,6 +1,9 @@
 ---
 name: task-plan
 description: Write and keep the TODO.md of a task that spans several steps or sessions, with the current state, the steps and their effects, the decisions and the options that lost, the checked facts, and notes. Then let a fresh agent review the plan before step 1. Use when you plan such a task, when you resume one, or when you change its TODO.md.
+metadata:
+  group: Plan and track work
+  summary: Writes and keeps the `TODO.md` of a task over several steps or sessions.
 ---
 
 # Task plan

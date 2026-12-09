@@ -1,6 +1,9 @@
 ---
 name: pr-description
 description: Write a pull request description. Use when the user asks for a PR description, PR body, or PR summary, and when you open a pull request yourself.
+metadata:
+  group: Review
+  summary: Writes a pull request description.
 ---
 
 # PR description

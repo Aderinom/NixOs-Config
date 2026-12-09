@@ -1,6 +1,9 @@
 ---
 name: task-flow
 description: The general flow for a task type that no skill or rule covers, such as a review for a colleague or a deploy. Holds the roles, the gates, the plan in TODO.md, and the review file for tasks with one output per input item. Use when the user gives a task and no other skill fits.
+metadata:
+  group: Plan and track work
+  summary: Sets the roles, gates, and plan for a task type that no other skill covers.
 ---
 
 # Task flow

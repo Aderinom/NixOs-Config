@@ -57,14 +57,8 @@ These rules apply to every Claude Code session for this user. A per-project
   Markdown file to API payloads.
 - Propose the script at the end of the run, with the steps it replaces.
   Build it after I approve.
-- Give each command that writes or sends something a dry run. The dry run
-  prints the result and changes nothing.
-- If a script reads or writes a file format of its own, parse the input
-  into a model. Serialize the model to each output format.
-- Do not edit the input text into the output, for example with `sed` or
-  regex replacements.
-- Give each script tests that need no network. For a model, test that the
-  output reads back into the same model.
+- Before you write or change a skill or one of its scripts, load
+  `skill-writing`.
 
 ## 02 Code
 

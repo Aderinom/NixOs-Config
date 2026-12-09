@@ -1,6 +1,9 @@
 ---
 name: code-threads
 description: Put comment threads on lines of code that the user sees inline in VS Code, and read the user's replies, through the CodeReview.json extension. Use when you want to point the user at code, ask about a line, walk through a change, or report review findings, and when another skill writes review threads.
+metadata:
+  group: Utilities
+  summary: Puts comment threads on lines of code in VS Code and reads the replies.
 ---
 
 # Code threads

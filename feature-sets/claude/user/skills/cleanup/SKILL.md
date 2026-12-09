@@ -1,6 +1,9 @@
 ---
 name: cleanup
 description: Fix the layout of function bodies and the prose of comments, docs, and other text, in place and without asking first. Use when the user asks for a cleanup, a style review, a layout review, or a text review, asks to "de-AI" a text, or wants a change cleaned up before a commit.
+metadata:
+  group: Write and check code
+  summary: Fixes the layout of function bodies and the prose of comments and docs.
 ---
 
 # Cleanup

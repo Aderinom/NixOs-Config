@@ -1,6 +1,9 @@
 ---
 name: review
 description: Review a code change of the user. Fix the findings that only follow the written rules. Put the findings that need a decision as comment threads on the code. Use when the user asks to review their own diff, branch, commit, PR, or files, and after each implementation step of a TODO.md. For a PR of someone else, use peer-review.
+metadata:
+  group: Review
+  summary: Reviews a change of the user, fixes rule findings, and threads the rest.
 ---
 
 # Review

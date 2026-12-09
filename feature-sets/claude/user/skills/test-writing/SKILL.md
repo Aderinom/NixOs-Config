@@ -1,6 +1,9 @@
 ---
 name: test-writing
 description: Plan and write the tests of a unit. Lists the cases first, grouped by function and by mechanism, and agrees on the list before any test exists. Use when the user asks to write, add, port, or plan tests, or asks which cases a unit needs.
+metadata:
+  group: Write and check code
+  summary: Lists the test cases of a unit, agrees on them, then writes the tests.
 ---
 
 # Test writing

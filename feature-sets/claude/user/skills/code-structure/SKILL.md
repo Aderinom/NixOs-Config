@@ -1,6 +1,9 @@
 ---
 name: code-structure
 description: Rules for where code goes and what to call it. Use before you create, move, split, or name a module, file, or folder, or when the user asks how to organize or restructure a codebase.
+metadata:
+  group: Design
+  summary: Holds the rules for where code goes and what to call it.
 ---
 
 # Code structure
@@ -226,6 +229,8 @@ placement.
   proposal. Wait for my approval before you write code.
 - After I approve the tree, write it to disk as stub files before you
   implement anything. The tree then stays between sessions.
+  - Skip the stubs if you implement the tree in the same turn, or if the
+    tree adds 20 files or fewer.
   - Give each stub a TODO comment with its three answers.
   - Make sure that the stubs build.
 - If you implement a unit, replace its TODO with the doc comment.

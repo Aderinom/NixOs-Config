@@ -1,6 +1,9 @@
 ---
 name: design-discussion
 description: Run an open design discussion over several sessions. Keep one doc per topic, keep each question, decision, and assumption in one QUESTIONS.md, ask in batches with a recommendation, and check that no decision from the chat gets lost. Use when the user wants to architect, flesh out, or think through a product or a system before the work splits into steps.
+metadata:
+  group: Design
+  summary: Runs a design discussion over sessions, with each decision in `QUESTIONS.md`.
 ---
 
 # Design discussion

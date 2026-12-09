@@ -1,6 +1,9 @@
 ---
 name: rustsec
 description: Work through the RUSTSEC advisories of a Rust repository. Collect the open RUSTSEC issues and the cargo audit findings of every Cargo.lock. Mark the solved ones, fix the easy ones in one commit, then fix the hard ones one at a time. Use when the user asks to go through, triage, or fix RUSTSEC issues or cargo audit findings.
+metadata:
+  group: Write and check code
+  summary: Works through the RUSTSEC advisories and `cargo audit` findings of a repo.
 ---
 
 # RUSTSEC advisories

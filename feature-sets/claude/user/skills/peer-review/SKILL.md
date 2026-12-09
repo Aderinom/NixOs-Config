@@ -1,6 +1,9 @@
 ---
 name: peer-review
 description: Review the pull request of a colleague together with the user. Map the change and its open discussions first. Collect the findings as code threads, so the user can rewrite them. Publish them to Reviewable after approval. Use when the user asks to review a PR of someone else.
+metadata:
+  group: Review
+  summary: Reviews the PR of a colleague with the user and publishes to Reviewable.
 ---
 
 # Peer review

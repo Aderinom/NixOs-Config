@@ -1,6 +1,9 @@
 ---
 name: diagrams
 description: Draw a diagram in draw.io with the layout rules of the user, export it as an editable .drawio.svg, and check the render. Use when the user asks for a diagram, a figure, or a drawing, when a doc needs a picture of components, parties, or flows, or when another skill draws in draw.io.
+metadata:
+  group: Design
+  summary: Draws a diagram in draw.io and exports it as an editable `.drawio.svg`.
 ---
 
 # Diagrams

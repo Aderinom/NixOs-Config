@@ -80,5 +80,6 @@ The review worktrees of the `review` skill stay. That skill gives the reason.
 ## Edit files
 
 - Change files with `Edit` or `Write`, so the text check sees the new text.
-- Use a shell command only for a mechanical change across many lines, or for
-  output that a tool writes.
+- Use a shell command only for a change with no new words, such as a
+  rename, a moved line, or output that a tool writes. New prose goes
+  through `Edit` or `Write`, also across many files.

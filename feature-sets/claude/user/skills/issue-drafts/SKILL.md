@@ -1,6 +1,9 @@
 ---
 name: issue-drafts
 description: Plan GitHub issues as markdown drafts in a folder tree, with sub-issues, labels, board fields, and blockers, then create or change them with the gh CLI after approval. Also exports existing issues to drafts, so that the user can reorganize them. Use when the user asks to create, plan, break down, move, restructure, or refine issues, tickets, or sub-issues.
+metadata:
+  group: Plan and track work
+  summary: Plans GitHub issues as Markdown drafts, then creates or changes them with `gh`.
 ---
 
 # Issue drafts

@@ -1,6 +1,9 @@
 ---
 name: review-feedback
 description: Pull the review comments of a pull request into one file, agree with the user on the changes, track them in a numbered TODO.md, and draft a reply under each comment. Publish the replies only when the user says so. Use when the user asks to fetch, work through, answer, or address the review comments or the change requests of a PR.
+metadata:
+  group: Review
+  summary: Pulls the review comments of a PR into one file and drafts the replies.
 ---
 
 # Review feedback

@@ -1,6 +1,9 @@
 ---
 name: diff-target
 description: Find the change that the user means by "the diff", a branch, a commit, a PR, or files, with the right base for a stacked branch. Use when another skill works on a change, or when the user asks what a change contains.
+metadata:
+  group: Utilities
+  summary: Finds the change that "the diff" means, with the right base.
 ---
 
 # Diff target

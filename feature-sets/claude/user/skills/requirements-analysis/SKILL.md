@@ -1,6 +1,9 @@
 ---
 name: requirements-analysis
 description: Analyze the requirements of a design before any mechanism is chosen. Collect the facts, draw the entities, their operators, and the trust between them in draw.io, fix the terms in a glossary, and write the requirements as testable MUST, MUST NOT, and MAY rules. Use when the user asks to analyze requirements, to work out a trust or deployment model, or to prepare a design section before a decision.
+metadata:
+  group: Design
+  summary: Writes the requirements of a design as testable MUST and MAY rules.
 ---
 
 # Requirements analysis
