@@ -10,6 +10,16 @@ The analysis states what must hold. It does not say how.
 Keep options, mechanisms, and flows out of it until the user agrees on the
 rules.
 
+## 0. Scope the idea
+
+If the idea spans several product types, scope it before any rule.
+
+- List the directions in a table: example products, buyer, daily user,
+  and the core of each.
+- List the decisions where the directions conflict, with what each
+  direction wants.
+- Agree on the scope with the user. Then start step 1.
+
 ## 1. Collect the facts
 
 - Read the issue, the sections of the design doc, the docs in the
@@ -81,7 +91,9 @@ and still opens in draw.io.
 
 ## 6. List the open questions
 
-- Write one table: | Topic | Question |.
+- If a `QUESTIONS.md` of the `design-discussion` skill exists, add each
+  question there, and mark the rule with its key.
+- If not, write one table: | Topic | Question |.
 - Keep only questions whose answer changes a rule or an entity.
 
 ## 7. Hand it over

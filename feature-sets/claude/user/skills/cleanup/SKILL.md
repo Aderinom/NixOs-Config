@@ -47,6 +47,18 @@ each new comment by `~/.claude/rules/writing.md`.
 Read `~/.claude/rules/writing.md` and apply every rule in it. Find text
 that sounds like an AI wrote it, and rewrite it the way a colleague talks.
 
+In Markdown files, align the tables and check the numbers of the ordered
+lists with the script of this skill:
+
+```bash
+python3 -I <skill folder>/scripts/markdown.py tables <files>
+python3 -I <skill folder>/scripts/markdown.py numbers <files>
+```
+
+`tables --check` prints the diff and writes nothing. `numbers` only
+reports. With `--fix`, it rewrites the numbers, but other text can point
+at a numbered item, so check those references first.
+
 - Change prose only: docs, comments, commit messages, PR text, and chat
   drafts.
 - Leave code, commands, paths, identifiers, and error messages byte-exact.

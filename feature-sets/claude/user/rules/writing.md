@@ -139,7 +139,8 @@ Cut or replace these on sight:
 - Name the source of truth. Do not copy what it says.
 - If you write or edit a Markdown table, align its columns: pad each cell
   to the column width, as Prettier does. If the file has other tables that
-  are not aligned, align them too.
+  are not aligned, align them too. The `markdown.py tables` script of the
+  `cleanup` skill does this.
 - Comment an if-check in two parts. Say what the code tests. Then say what
   changes because of it.
 - If the branch below already shows the result, drop the second part.

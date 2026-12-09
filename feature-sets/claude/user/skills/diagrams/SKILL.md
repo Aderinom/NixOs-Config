@@ -209,28 +209,35 @@ customer keeps the rectangle.
   Put the legend items next to each other with small gaps, in one or two
   rows. Do not spread them over the column grid.
 
+## Build
+
+Write a generator script in the scratchpad that imports
+`scripts/drawio.py`. Its docstring holds an example.
+
+The `Diagram` class has `box`, `container`, `edge`, and `legend`, with
+the conventions above as defaults: corner radius, `endSize=10`, pinned
+exits, padded edge labels, stacks, and counts. It escapes each label, so
+a raw `<br>` never reaches a `value` attribute.
+
+A raw `<br>` in a `value` attribute makes draw.io stop at that cell. The
+render then shows boxes without text and without edges, and the SVG
+export hangs.
+
 ## Export and check
 
-draw.io needs a display. Xvfb gives it one.
-
-If `ELECTRON_RUN_AS_NODE` is set, draw.io fails. The VS Code server sets
-this variable, so unset it for each call.
-
 ```bash
-Xvfb :99 -screen 0 1600x1200x24 >/dev/null 2>&1 & XPID=$!
-export DISPLAY=:99
-env -u ELECTRON_RUN_AS_NODE drawio --no-sandbox --disable-gpu \
-  -x -f svg -e -o <out>/<name>.drawio.svg <scratchpad>/<name>.drawio
-env -u ELECTRON_RUN_AS_NODE drawio --no-sandbox --disable-gpu \
-  -x -f png -s 1.5 -o <scratchpad>/<name>.png <scratchpad>/<name>.drawio
-kill $XPID
+python3 -I ~/.claude/skills/diagrams/scripts/drawio.py export \
+  <scratchpad>/<name>.drawio --out <out> --png <scratchpad>
 ```
 
-- The `-e` flag embeds the diagram in the SVG.
-- Escape each label for XML, for example with
-  `xml.sax.saxutils.escape`. A raw `<br>` in a `value` attribute makes
-  draw.io stop at that cell. The render then shows boxes without text
-  and without edges, and the SVG export hangs.
+The command writes `<out>/<name>.drawio.svg` with the diagram embedded,
+and `<scratchpad>/<name>.png` for the check. `--dry-run` prints the
+commands and runs nothing.
+
+draw.io needs a display, so the command starts Xvfb. If
+`ELECTRON_RUN_AS_NODE` is set, draw.io fails. The VS Code server sets
+this variable, so the command unsets it.
+
 - If Xvfb fails, use the Wayland session of the user:
   `WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000` and
   `--ozone-platform=wayland` instead of `DISPLAY`.

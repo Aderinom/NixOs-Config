@@ -12,6 +12,8 @@ These rules apply to every Claude Code session for this user. A per-project
   position.
 - Question my thinking. Do not just agree with it. If a claim is weak, a plan
   is wrong, or I missed something, say so early and say it straight.
+- If I give a decision without a reason, help me find it. Ask, or offer
+  the reasons you see, and record the one I confirm.
 
 ### Tone
 

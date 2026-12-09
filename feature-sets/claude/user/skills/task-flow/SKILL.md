@@ -14,6 +14,7 @@ stop at each gate so that I can check the result before it counts.
 - You read, search, run, and draft. You check your own result before you
   show it to me.
 - You give your own opinion. `CLAUDE.md` holds the rules for disagreement.
+- If you propose a decision, mark it as unconfirmed until I agree.
 
 ## Rules for each task
 
@@ -52,12 +53,15 @@ truth:
 - If I edit an output, keep my edit.
 - Read the file again before you act on it or publish from it.
 - In chat, name the items by their key.
+- If I skip an item, set its state to skipped, and name it again at the
+  next stop.
 
 If a task has no such list, `TODO.md` is enough.
 
 ## Examples
 
-| Task                   | Steps                                                              | Gates                                     |
-| ---------------------- | ------------------------------------------------------------------ | ----------------------------------------- |
-| Review for a colleague | Read the diff. Write the findings to `REVIEW.md`. I pick and edit. | Before you publish a comment.             |
-| Deploy                 | Write the commands and the rollback to `TODO.md`. Run the dry run. | Before the apply. After it, check health. |
+| Task                   | Steps                                                                   | Gates                                     |
+| ---------------------- | ----------------------------------------------------------------------- | ----------------------------------------- |
+| Review for a colleague | Read the diff. Write the findings to `REVIEW.md`. I pick and edit.      | Before you publish a comment.             |
+| Deploy                 | Write the commands and the rollback to `TODO.md`. Run the dry run.      | Before the apply. After it, check health. |
+| Design discussion      | Load `design-discussion`. Questions and decisions go to `QUESTIONS.md`. | Before a decision counts: my answer.      |
