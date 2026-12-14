@@ -16,6 +16,17 @@ Write the title and the body to `_local/<branch>/PR.md`.
 
 After the user approves the draft, open or edit the PR.
 
+## Images
+
+- If the PR has a diagram or a screenshot, put the file next to `PR.md`.
+  Reference it in the draft: `![<alt text>](./<file>.png)`.
+- Upload a PNG, not the `.drawio.svg`.
+- Upload the file with `gh pr create --attach ./<file>.png` or
+  `gh pr edit <n> --attach ./<file>.png`. Run the command from the folder
+  of the file.
+- `gh` replaces the local path in the body with the URL of the uploaded
+  file.
+
 ## Check the PR after a push
 
 After you open a PR or push to it, start a background job that waits one
