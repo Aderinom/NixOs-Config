@@ -196,4 +196,5 @@
   "workbench.colorTheme": "Dark Modern",
   "sarif-viewer.connectToGithubCodeScanning": "off",
   "claudeCode.preferredLocation": "panel",
+  "claudeCode.newLook": true,
 }
