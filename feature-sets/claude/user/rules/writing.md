@@ -49,6 +49,10 @@ Hard rules:
 
 These rules cover everything you write: chat, docs, and code comments.
 
+A review comment that goes out in the user's name follows the user's
+voice: questions, "I think", and one paragraph are fine there. The layout
+rules and the hedging rule do not apply to it.
+
 ## Layout
 
 - Give each thought its own line. Leave a blank line where the topic
@@ -70,9 +74,9 @@ These rules cover everything you write: chat, docs, and code comments.
 Cut or replace these on sight:
 
 - Inflated words: leverage, utilize, facilitate, robust, seamless,
-  comprehensive, crucial, delve, streamline, empower, ensure, various.
-  Use: use, help, solid, smooth, full, key, look at, simplify, let, make sure,
-  or drop the word.
+  comprehensive, crucial, delve, streamline, empower, various.
+  Use: use, help, solid, smooth, full, key, look at, simplify, let, or drop
+  the word.
 - Filler openers: "It's worth noting", "Note that", "Importantly",
   "In order to", "This allows you to", "is responsible for".
 - Summary closers: "In summary", "Overall", a last sentence that repeats the

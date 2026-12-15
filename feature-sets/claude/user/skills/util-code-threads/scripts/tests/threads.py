@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests the `list --json` command of threads.py.
+"""Tests the `list --json` command and the review names of threads.py.
 
     python3 tests/threads.py
 
@@ -53,6 +53,30 @@ class ListJson(unittest.TestCase):
                 "comments": [{"id": f"{self.theirs}.c1", "author": "reviewer", "body": "nit: theirs"}],
             },
         )
+
+
+class ReviewName(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+
+    def threads(self, *args):
+        command = [sys.executable, "-I", str(THREADS), "--root", str(self.root), *args]
+        return subprocess.run(command, capture_output=True, text=True)
+
+    def test_should_turn_each_slash_of_a_branch_name_into_a_dash(self):
+        result = self.threads("use", "user/topic-review")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.root / ".review" / "user-topic-review.log.jsonl").is_file())
+        state = json.loads((self.root / ".review" / "state.json").read_text())
+        self.assertEqual(state, {"active": "user-topic-review"})
+
+    def test_should_reject_a_name_that_starts_with_a_dot(self):
+        result = self.threads("use", ".hidden")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not a valid review name", result.stderr)
 
 
 if __name__ == "__main__":

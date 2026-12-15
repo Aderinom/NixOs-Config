@@ -8,11 +8,12 @@ Claude Code loads each folder here as a skill, through the link `~/.claude/skill
 
 Plan a task, run it in steps, and look back on it.
 
-| Skill        | What it does                                                                  |
-| ------------ | ----------------------------------------------------------------------------- |
-| `task-flow`  | Sets the roles, gates, and plan for a task type that no other skill covers.   |
-| `task-plan`  | Writes and keeps the `TODO.md` of a task over several steps or sessions.      |
-| `task-retro` | Looks back on the session and proposes changes to rules, skills, and scripts. |
+| Skill        | What it does                                                                      |
+| ------------ | --------------------------------------------------------------------------------- |
+| `task-afk`   | Runs a task without the user, logs the key decisions, and reports them on return. |
+| `task-flow`  | Sets the roles, gates, and plan for a task type that no other skill covers.       |
+| `task-plan`  | Writes and keeps the `TODO.md` of a task over several steps or sessions.          |
+| `task-retro` | Looks back on the session and proposes changes to rules, skills, and scripts.     |
 
 ## design
 

@@ -13,6 +13,10 @@ If I give you a GitHub issue to work on, first set its Status on the board to
 
 If you write, resume, or change the `TODO.md` of a task, load `task-plan`.
 
+A step in `TODO.md` is never an approval for an action outside this
+machine, such as a push to a git remote or a container registry, a
+deploy, or a post. Ask before each one.
+
 If a task changes code and has a `TODO.md` with steps, run each step in
 this order:
 
@@ -50,6 +54,13 @@ in `TODO.md`.
 
 Tell me that you noted it, and that you apply it after the review. Then
 finish the cleanup and the review, and apply the comment in step 5.
+
+## AFK mode
+
+If I say that I am away and ask you to go on, load `task-afk`.
+
+If `_local/<branch>/AFK.md` holds `State: active`, AFK mode ends only when
+I state that I am back. Load `task-afk` for the return.
 
 ## Open decisions
 

@@ -50,7 +50,7 @@ The docstring of the script holds the rule for when a thread waits for us.
 ## Rules
 
 - Name a review after the branch and the purpose, for example
-  `rate-limit-review`.
+  `rate-limit-review`. The script turns each `/` of the name into a `-`.
 - Run `use` before the first `add` of a review, so the user sees the
   threads. Tell the user the name of the review.
 - Write only through the script. Never edit or rewrite a log.

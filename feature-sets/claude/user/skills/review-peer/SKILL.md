@@ -101,6 +101,10 @@ these questions:
 
 The agent proves each finding from the code, and names the lines.
 
+For each finding, the agent also names the setup in which the trigger
+happens, and checks that a config or a test uses that setup. If no setup
+uses it, the agent marks the finding as a question.
+
 ### Merge
 
 Merge the findings of the two passes. Add each point where the PR
@@ -110,14 +114,27 @@ the same defect, keep one.
 If an open discussion in `DISCUSSIONS.md` already holds a finding, drop the
 finding.
 
+Drop a finding if no caller, user, or operator can see its effect. Keep
+each race, also with a short window, and state how long the window is.
+
+Open threads for the findings that matter most, about eight at most. List
+the rest in chat, one line each, so the user can pull one in.
+
 ## 5. Collect at the code
 
 Load the `util-code-threads` skill. Run `use <branch>-review`, and tell the user
 the name of the review.
 
 Open one thread for each finding, on the lines that it names. Start each
-body with `🤖`. Then write the finding as a comment to the author: the
-defect, the trigger, and the fix.
+body with `🤖`. Then write the finding as the user writes to a colleague:
+
+- First, what goes wrong for a caller, a user, or an operator, in one or
+  two sentences.
+- Then the fix, or a question if the point rests on a guess.
+- Explain a concept the author does not see from the diff in one sentence,
+  or leave the finding out.
+- Keep the body to about four sentences. Put the proof, such as lines in
+  other files, in a reply to the thread, not in the body.
 
 The user adds threads of their own to the same review:
 
@@ -179,16 +196,43 @@ Publish only when the user says so.
 6. Create each comment of the `parse` output at the latest revision with
    `review_discussions_create`. Send its `body`, `path`, `line`, and
    `disposition` unchanged, also for `discussing`.
-7. Publish with `review_publish`.
-8. Check the state of the review on GitHub:
+7. Run `review_state` directly before the publish. If `files.toReview` is
+   0 and no comment is `blocking`, stop and ask the user. See "Approval
+   guard" below.
+8. Publish with `review_publish`.
+9. Check the state of the review on GitHub:
    `gh api repos/<owner>/<repo>/pulls/<n>/reviews --jq '.[-1].state'`.
 
-The GitHub state follows from the dispositions:
+The GitHub state follows from the dispositions and the file marks:
 
-| Comments                | State               |
-| ----------------------- | ------------------- |
-| at least one `blocking` | `CHANGES_REQUESTED` |
-| only `discussing`       | `COMMENTED`         |
+| Comments                | Files of the user         | State               |
+| ----------------------- | ------------------------- | ------------------- |
+| at least one `blocking` | any                       | `CHANGES_REQUESTED` |
+| only `discussing`       | at least one not reviewed | `COMMENTED`         |
+| only `discussing`       | all reviewed              | `APPROVED`          |
+
+### Approval guard
+
+If all files carry a review mark of the user and no comment is
+`blocking`, `review_publish` sends an LGTM and a GitHub approval.
+
+No tool of the MCP server can stop the approval or remove it later. The
+user can set a mark in the Reviewable page during the review, so check
+right before the publish.
+
+If the guard stops, offer the user these choices:
+
+- Publish the drafts from the Reviewable page, and pick "Comment" there.
+- Make one comment `blocking`. The review then requests changes.
+- Publish with the approval, if the user wants it.
+
+If an approval went out by mistake, offer to dismiss it on GitHub. The
+dismissal needs write access, and its message shows in the PR timeline:
+
+```bash
+gh api -X PUT repos/<owner>/<repo>/pulls/<n>/reviews/<id>/dismissals \
+  -f message='<text>' -f event=DISMISS
+```
 
 The `github_state` of the `parse` output holds the expected state.
 

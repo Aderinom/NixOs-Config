@@ -64,6 +64,11 @@ class Cli:
         self.pr = pr
         self.env = dict(os.environ)
         self.env.setdefault("REVIEWABLE_URL", "https://reviewable.io")
+
+        # The CLI runs Chrome. A nix dev shell can set `LD_LIBRARY_PATH` to libraries that need a
+        # newer glibc than the Chrome of the system, and Chrome then fails to start.
+        self.env.pop("LD_LIBRARY_PATH", None)
+
         self.token_from_mcp = "REVIEWABLE_API_TOKEN" not in self.env
         if self.token_from_mcp:
             self.env["REVIEWABLE_API_TOKEN"] = Cli.mcp_token()
@@ -372,7 +377,7 @@ class FeedbackThreads:
 
         If `open_only` is set, it skips each done thread.
         """
-        review = Review(repo_root, git("branch", "--show-current") + "-feedback")
+        review = Review.open(repo_root, git("branch", "--show-current") + "-feedback")
         review.activate()
         existing = {t["id"]: t for t in review.threads()}
 

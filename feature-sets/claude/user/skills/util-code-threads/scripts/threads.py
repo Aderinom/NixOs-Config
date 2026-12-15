@@ -128,8 +128,10 @@ class Review:
         if not name:
             sys.exit("no active review: run `threads.py use <review>` first")
 
-        # The extension joins the name into a path, so keep it to one plain file name.
-        if "/" in name or name.startswith("."):
+        # The extension joins the name into a path, so keep it to one plain file name. A name from a
+        # branch such as `user/topic` then becomes `user-topic`.
+        name = name.replace("/", "-")
+        if name.startswith("."):
             sys.exit(f"not a valid review name: {name}")
         return Review(root, name)
 
