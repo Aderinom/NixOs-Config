@@ -135,7 +135,7 @@ class Thread:
         self.data = data
         self.key = data["key"]
         self.owner, self.repo, self.pr_number = pr.split("/")
-        self.comments = data.get("comments", [])
+        self.comments = [Thread.with_body(comment) for comment in data.get("comments", [])]
         self.location = data.get("location")
         self.dispositions = {p["username"]: p.get("disposition", "") for p in data.get("participants", [])}
         self.bots = {p["username"] for p in data.get("participants", []) if p.get("bot")}
@@ -144,6 +144,22 @@ class Thread:
         self.topic = None
         self.reply_disposition = "discussing"
         self.reply = OPEN
+
+    @staticmethod
+    def with_body(comment):
+        """Returns the comment with a `markdownBody`.
+
+        A comment that holds only suggested changes has no `markdownBody`. Its body becomes one
+        fenced block of the suggested text per change.
+        """
+        if "markdownBody" in comment:
+            return comment
+
+        blocks = [
+            f"Suggested change:\n\n```\n{block['suggestedText']}\n```"
+            for block in comment.get("codeblocks", [])
+        ]
+        return {**comment, "markdownBody": "\n\n".join(blocks)}
 
     def where(self):
         if not self.location:
