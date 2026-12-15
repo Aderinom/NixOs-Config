@@ -1,8 +1,7 @@
 ---
 name: task-flow
-description: The general flow for a task type that no skill or rule covers, such as a review for a colleague or a deploy. Holds the roles, the gates, the plan in TODO.md, and the review file for tasks with one output per input item. Use when the user gives a task and no other skill fits.
+description: The general flow for a task type that no skill or rule covers, such as a deploy or a data migration. Holds the roles, the gates, the plan in TODO.md, and the review file for tasks with one output per input item. Use when the user gives a task and no other skill fits.
 metadata:
-  group: Plan and track work
   summary: Sets the roles, gates, and plan for a task type that no other skill covers.
 ---
 
@@ -42,7 +41,7 @@ If a task has one output for each input item, keep a review file next to
 `TODO.md`. Examples are review comments that need a reply, and a diff
 that needs findings.
 
-The `review-feedback` skill and its `REVIEW.md` show the layout:
+The `review-received` skill and its `REVIEW.md` show the layout:
 
 - A table at the top lists each item with its key, its place, its topic,
   and the state of its output.
@@ -63,8 +62,8 @@ If a task has no such list, `TODO.md` is enough.
 
 ## Examples
 
-| Task                   | Steps                                                                   | Gates                                     |
-| ---------------------- | ----------------------------------------------------------------------- | ----------------------------------------- |
-| Review for a colleague | Read the diff. Write the findings to `REVIEW.md`. I pick and edit.      | Before you publish a comment.             |
-| Deploy                 | Write the commands and the rollback to `TODO.md`. Run the dry run.      | Before the apply. After it, check health. |
-| Design discussion      | Load `design-discussion`. Questions and decisions go to `QUESTIONS.md`. | Before a decision counts: my answer.      |
+| Task           | Steps                                                               | Gates                                                      |
+| -------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Deploy         | Write the commands and the rollback to `TODO.md`. Run the dry run.  | Before the apply. After it, check health.                  |
+| Data migration | Write the mapping and a check query to `TODO.md`. Run it on a copy. | Before the run on real data. After it, compare the counts. |
+| Talk outline   | Draft the points in a doc. I cut and reorder them.                  | Before you build the slides.                               |

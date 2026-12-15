@@ -2,7 +2,6 @@
 name: design-discussion
 description: Run an open design discussion over several sessions. Keep one doc per topic, keep each question, decision, and assumption in one QUESTIONS.md, ask in batches with a recommendation, and check that no decision from the chat gets lost. Use when the user wants to architect, flesh out, or think through a product or a system before the work splits into steps.
 metadata:
-  group: Design
   summary: Runs a design discussion over sessions, with each decision in `QUESTIONS.md`.
 ---
 
@@ -118,11 +117,11 @@ A fact that you state from memory is an assumption, not a checked fact.
 
 - Write each answer to `QUESTIONS.md` and to its topic doc in the same turn.
 - If an answer changes a rule in another doc, change that doc too. Renumber nothing that other docs point at.
-- After each edit, run the Markdown tool of the `cleanup` skill on the changed files:
+- After each edit, run the Markdown tool of the `code-cleanup` skill on the changed files:
 
   ```bash
-  python3 -I ~/.claude/skills/cleanup/scripts/markdown.py tables <files>
-  python3 -I ~/.claude/skills/cleanup/scripts/markdown.py numbers <files>
+  python3 -I ~/.claude/skills/code-cleanup/scripts/markdown.py tables <files>
+  python3 -I ~/.claude/skills/code-cleanup/scripts/markdown.py numbers <files>
   ```
 
 ## Before each stop

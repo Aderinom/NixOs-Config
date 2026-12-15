@@ -2,7 +2,6 @@
 name: code-structure
 description: Rules for where code goes and what to call it. Use before you create, move, split, or name a module, file, or folder, or when the user asks how to organize or restructure a codebase.
 metadata:
-  group: Design
   summary: Holds the rules for where code goes and what to call it.
 ---
 

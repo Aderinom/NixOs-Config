@@ -58,7 +58,7 @@ These rules apply to every Claude Code session for this user. A per-project
 - Propose the script at the end of the run, with the steps it replaces.
   Build it after I approve.
 - Before you write or change a skill or one of its scripts, load
-  `skill-writing`.
+  `make-skills`.
 
 ## 02 Code
 

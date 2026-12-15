@@ -13,7 +13,8 @@ If I give you a GitHub issue to work on, first set its Status on the board to
 
 If you write, resume, or change the `TODO.md` of a task, load `task-plan`.
 
-If a task has a `TODO.md` with steps, run each step in this order:
+If a task changes code and has a `TODO.md` with steps, run each step in
+this order:
 
 1. Do the step. Load the skills the step needs, such as `code-structure`,
    and ask me where a decision is mine.
@@ -24,14 +25,14 @@ If a task has a `TODO.md` with steps, run each step in this order:
    Do this before any check, because some checks read the file list from
    the index.
 
-   The script `scripts/split.sh` of the `commit-review` skill sorts the
+   The script `scripts/split.sh` of the `review-commits` skill sorts the
    staged files by size. Stage the rest of the mechanical files by hand.
-3. Clean up the new code with `cleanup`.
-4. Review the new code with `review`. It fixes the `rule` findings and
+3. Clean up the new code with `code-cleanup`.
+4. Review the new code with `review-own`. It fixes the `rule` findings and
    puts the rest as threads on the code.
 5. Stop, and wait for my review and my answers to the findings. Apply my
    feedback.
-6. Write the tests with `test-writing`.
+6. Write the tests with `make-tests`.
 7. When I approve the step, commit. An approval is a clear OK of the
    step, such as "looks good" or "commit".
 
@@ -75,7 +76,7 @@ Delete each branch and worktree that you create for your own use when its
 work ends, without asking. Examples are a backup branch and the worktree of
 an agent.
 
-The review worktrees of the `review` skill stay. That skill gives the reason.
+The review worktrees of the `review-own` skill stay. That skill gives the reason.
 
 ## Edit files
 
