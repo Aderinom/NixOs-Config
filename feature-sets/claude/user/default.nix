@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   vars,
   ...
 }: let
@@ -26,6 +27,9 @@ in {
   };
 
   config = {
+    # The stable channel lags far behind the Claude Code releases.
+    home.packages = [pkgs.unstable.claude-code];
+
     # Claude Code's user-level instructions, kept in this repo.
     home.file.".claude/CLAUDE.md".source =
       config.lib.file.mkOutOfStoreSymlink "${currentFolder}/CLAUDE.md";
