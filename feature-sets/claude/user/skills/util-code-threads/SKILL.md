@@ -29,23 +29,23 @@ The extension shows one review at a time: the active review in
 python3 -I <skill folder>/scripts/threads.py <command>
 ```
 
-| Command                             | Does                                                     |
-| ----------------------------------- | -------------------------------------------------------- |
-| `use <review>`                      | Makes the review active, and creates its log.            |
-| `add <file> <start> [<end>] <body>` | Opens a thread on the lines, and prints its ID.          |
-| `reply <thread> <body>`             | Adds a comment to the thread.                            |
-| `resolve <thread>`                  | Resolves the thread.                                     |
-| `reopen <thread>`                   | Opens the thread again.                                  |
-| `list [--all]`                      | Shows the threads that wait for us, or all threads.      |
+| Command                             | Does                                                |
+| ----------------------------------- | --------------------------------------------------- |
+| `use <review>`                      | Makes the review active, and creates its log.       |
+| `add <file> <start> [<end>] <body>` | Opens a thread on the lines, and prints its ID.     |
+| `reply <thread> <body>`             | Adds a comment to the thread.                       |
+| `resolve <thread>`                  | Resolves the thread.                                |
+| `reopen <thread>`                   | Opens the thread again.                             |
+| `list [--all]`                      | Shows the threads that wait for us, or all threads. |
 
-- Each command takes `--review <review>`. Without it, it acts on the
-  active review.
+- Each command takes `--review <review>`. Without it, the command acts on
+  the active review.
 - A body of `-` reads the text from stdin. Use stdin for a body with
   several lines or with quotes.
 - `add` reads the lines of the file as the snapshot. The extension uses the
   snapshot to find the lines again when the code moves.
 
-The docstring of the script says when a thread waits for us.
+The docstring of the script holds the rule for when a thread waits for us.
 
 ## Rules
 
@@ -55,8 +55,10 @@ The docstring of the script says when a thread waits for us.
   threads. Tell the user the name of the review.
 - Write only through the script. Never edit or rewrite a log.
 - Write each body as Markdown, by `~/.claude/rules/writing.md`.
-- Your comments carry the author `agent`. Write a comment of someone else,
-  for example a reviewer of a pull request, with `--author <name>`.
+- The extension names the user `reviewer`. Your comments carry the author
+  `agent`.
+- Write a comment of someone else, for example a colleague who reviewed a
+  pull request, with `--author <name>`.
 - The user can edit only the comments of the author `reviewer`. To correct
   a comment of yours, the user replies to it.
 - Run `list` before you act on the threads, so you see each reply of the

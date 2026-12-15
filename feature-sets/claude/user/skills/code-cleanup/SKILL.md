@@ -58,8 +58,10 @@ python3 -I <skill folder>/scripts/markdown.py numbers <files>
 ```
 
 `tables --check` prints the diff and writes nothing. `numbers` only
-reports. With `--fix`, it rewrites the numbers, but other text can point
-at a numbered item, so check those references first.
+reports.
+
+With `numbers --fix`, the script rewrites the numbers. Other text can
+point at a numbered item, so check those references first.
 
 - Change prose only: docs, comments, commit messages, PR text, and chat
   drafts.

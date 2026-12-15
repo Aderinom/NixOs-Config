@@ -15,9 +15,9 @@ The rules aim to let each component and each boundary move into its own
 package later, with changes to import paths only.
 
 These rules apply to code in any language and at any scale. If the project
-rules say something else, the project rules win.
+rules set something else, the project rules win.
 
-This skill decides which unit holds an item. The order of the items inside
+This skill sets which unit holds an item. The order of the items inside
 a file follows `~/.claude/rules/code-layout.md`.
 
 ## Vocabulary
@@ -27,7 +27,7 @@ a file follows `~/.claude/rules/code-layout.md`.
   of thing, for example `services/` with one service per member.
 - An implementation groups the parts of one thing. Every member is a part of
   that thing, for example `task_queue/` or `engine/`.
-- Some names only say what kind of thing a unit holds, for example `types`,
+- Some names only show what kind of thing a unit holds, for example `types`,
   `dto`, or `service`. Inside an implementation, such a name marks one part
   of the parent, not a collection. `api/http/types` is the types of the HTTP
   boundary, in the same way that `authentication/dto` is the DTOs of
@@ -110,7 +110,7 @@ a file follows `~/.claude/rules/code-layout.md`.
     three reasons: an internal helper, removing duplication, or splitting a
     long function to a readable length.
 11. Back every placement with a reason based on dependencies or ownership.
-    If I refute the reason, drop the placement.
+    If the user refutes the reason, drop the placement.
 12. In Rust, a module with children uses `x/mod.rs`. Prefer `pub` items in
     private modules over `pub(crate)`. Then a move into its own package
     needs no visibility edits, and no item leaks into the public API.
@@ -225,8 +225,8 @@ placement.
 
 - If the work adds more than one unit, or any unit at a root, propose the
   tree first. Give each unit its three answers and the package-or-folder
-  proposal. Wait for my approval before you write code.
-- After I approve the tree, write it to disk as stub files before you
+  proposal. Wait for the approval of the user before you write code.
+- After the user approves the tree, write it to disk as stub files before you
   implement anything. The tree then stays between sessions.
   - Skip the stubs if you implement the tree in the same turn, or if the
     tree adds 20 files or fewer.
@@ -234,5 +234,5 @@ placement.
   - Make sure that the stubs build.
 - If you implement a unit, replace its TODO with the doc comment.
 - If the code later shows a new ownership fact, propose the tree change
-  first. Do not move code until I approve. Update the stubs on disk in the
+  first. Do not move code until the user approves. Update the stubs on disk in the
   same way.

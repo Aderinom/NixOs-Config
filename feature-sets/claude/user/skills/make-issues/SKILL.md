@@ -56,8 +56,9 @@ tree is a set of drafts like any other.
 ## 3. Write the drafts
 
 Put the drafts in `_local/issues/`, as the "Local files" rules of
-`~/.claude/rules/workflow.md` say. If the user names another folder, use
-that one.
+`~/.claude/rules/workflow.md` set.
+
+If the user names another folder, use that one.
 
 ```text
 issues/
@@ -135,15 +136,15 @@ One or two sentences.
 - `issue` stays empty until the issue exists. `updated` is the time of the
   last change that the drafts know, to the issue or to its board fields.
 - The script writes `issue` and `updated`.
-- In the body, `#ref:<path>` names another draft, for example
+- In the body, `#ref:<path>` points at another draft, for example
   `#ref:../02-<slug>.md`. GitHub shows the issue number in its place.
 - To show an image, write `![alt](<path>)` with the path of a local file,
   relative to the draft. The image then shows in the local preview too.
 - `apply` uploads each local image with `gh --attach`, which needs gh
   2.99.0 or newer. Then it writes the URL of the upload into the draft.
 - An image can sit next to the drafts or outside their folder.
-- Write the scope as requirements. A checked item says what the issue needs,
-  not what somebody did.
+- Write the scope as requirements. A checked item is a requirement that the
+  work meets, not a record of what somebody did.
 - Use a checkbox only for a task. Write facts, findings, and context as
   plain bullets, without `[ ]` or `[x]`.
 - If an item has a choice between options, put each option in a sub-bullet
@@ -173,7 +174,7 @@ an issue number, as in `123-<slug>.sub`, that issue is the parent of the
 first level.
 
 ```bash
-python3 <skill folder>/scripts/issues.py check <folder> --repo <owner/repo>
+python3 -I <skill folder>/scripts/issues.py check <folder> --repo <owner/repo>
 ```
 
 `check` reads the labels and the existing sub-issues on GitHub, and writes
@@ -184,7 +185,7 @@ numbers in the titles and the file names, the parents, and the references.
 
 - Two drafts with the same title or the same issue.
 - An issue URL of another repository than `--repo`.
-- An existing issue with an empty body, because `apply` would erase the
+- An existing issue with an empty body, because `apply` then erases the
   body on GitHub.
 - A new draft without the three sections of the body.
 
@@ -193,19 +194,21 @@ The board is the board of the parent issue.
 If the parent is on no board or on several, pass
 `--project <owner>/<number>` to every command.
 
-If `check` finds problems, fix the drafts and run it again. If it passes, it
-prints the tree.
+If `check` finds problems, fix the drafts and run it again.
+
+If `check` passes, it prints the tree.
 
 Then list the changes:
 
 ```bash
-python3 <skill folder>/scripts/issues.py plan <folder> --repo <owner/repo>
+python3 -I <skill folder>/scripts/issues.py plan <folder> --repo <owner/repo>
 ```
 
-`plan` compares the drafts with GitHub and writes nothing. It lists each
-change that `apply` makes: create, title, body, labels, assignees, move,
-Status, Priority, block, unblock, reopen, and close. A create or a body
-change also shows the count of images that it uploads.
+`plan` compares the drafts with GitHub and writes nothing.
+
+`plan` lists each change that `apply` makes: create, title, body, labels,
+assignees, move, Status, Priority, block, unblock, reopen, and close. A
+create or a body change also shows the count of images that it uploads.
 
 A move or a block that waits for a new draft shows `new <tree number>` in
 place of the issue number.
@@ -221,7 +224,7 @@ Run `plan` again before you apply anything.
 ## 5. Apply the changes
 
 ```bash
-python3 <skill folder>/scripts/issues.py apply <folder> --repo <owner/repo>
+python3 -I <skill folder>/scripts/issues.py apply <folder> --repo <owner/repo>
 ```
 
 `apply` runs `check` and `plan` first.
@@ -246,8 +249,8 @@ At the end, `apply` compares again. If a board workflow or a person changed
 an issue during the run, `apply` lists the difference, and the next `plan`
 reports a conflict.
 
-`apply` never deletes an issue. A deleted draft only stops the management of
-that issue.
+`apply` never deletes an issue. If you delete a draft, the script only
+stops managing that issue.
 
 `apply` changes an issue without a draft only through a draft:
 
@@ -264,7 +267,7 @@ says that they are done.
 ## 6. Export existing issues
 
 ```bash
-python3 <skill folder>/scripts/issues.py export <n> <out folder> --repo <owner/repo>
+python3 -I <skill folder>/scripts/issues.py export <n> <out folder> --repo <owner/repo>
 ```
 
 `export` writes the open sub-issues of issue `<n>` as drafts into
@@ -276,7 +279,7 @@ Closed issues stay out of the export.
 To change one issue, export only that issue:
 
 ```bash
-python3 <skill folder>/scripts/issues.py export <n> <out folder> --repo <owner/repo> --single
+python3 -I <skill folder>/scripts/issues.py export <n> <out folder> --repo <owner/repo> --single
 ```
 
 `export --single` writes issue `<n>` and its open sub-issues. It puts them
@@ -304,14 +307,15 @@ Then continue with step 4.
 ## Tests
 
 `scripts/tests/sandbox.py` runs every command against a sandbox repository
-and board, and closes its issues at the end. Its header lists what the
-board needs.
+and board, and closes its issues at the end.
+
+The header of `sandbox.py` lists what the board needs.
 
 `scripts/tests/offline.py` tests the parts that need no network.
 
 Run both tests after each change to the script:
 
 ```bash
-python3 <skill folder>/scripts/tests/offline.py
-python3 <skill folder>/scripts/tests/sandbox.py --repo <owner/repo> --project <owner>/<number>
+python3 -I <skill folder>/scripts/tests/offline.py
+python3 -I <skill folder>/scripts/tests/sandbox.py --repo <owner/repo> --project <owner>/<number>
 ```

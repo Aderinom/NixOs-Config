@@ -41,7 +41,7 @@ metadata:
 ```
 
 - `name` is the name of the folder.
-- `description` decides when the skill loads. Say what the skill does, then "Use when" with the requests that trigger it.
+- Claude loads the skill when a request matches its `description`. Say what the skill does, then "Use when" with the requests that trigger it.
 - If another skill covers a near case, name it in the description: "For a PR of someone else, use review-peer."
 - `metadata.summary` is one sentence for the README. It holds no `|`.
 
@@ -75,6 +75,6 @@ Rebuild the README of the skills folder:
 python3 -I ~/.claude/skills/make-skills/scripts/skills.py readme
 ```
 
-If a skill breaks a frontmatter rule, the command lists the problems and writes nothing. `--check` prints the diff and writes nothing.
+If a skill breaks a rule of the name or the frontmatter, the command lists the problems and writes nothing. `--check` prints the diff and writes nothing.
 
-Extra skills of other feature sets come in through `myConfig.claude.extraSkills` as links, so the README leaves them out.
+Extra skills of other feature sets come in through `myConfig.claude.extraSkills` as links, so `skills.py` skips them.

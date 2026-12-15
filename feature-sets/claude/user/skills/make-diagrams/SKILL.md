@@ -124,7 +124,7 @@ customer keeps the rectangle.
   to the front box.
 - Write the cardinality of a relation at both ends of its edge: `1`, `N`,
   or `M`, next to the box that the count is for. A stack alone does not
-  tell 1:N from N:M.
+  show the difference between 1:N and N:M.
 - Make each count an end label, a child cell of the edge with
   `edgeLabel;resizable=0`. Set `x` to about `-0.9` at the source and
   `0.9` at the target. Set `verticalAlign=bottom` on a horizontal edge,
@@ -233,12 +233,14 @@ python3 -I ~/.claude/skills/make-diagrams/scripts/drawio.py export \
 ```
 
 The command writes `<out>/<name>.drawio.svg` with the diagram embedded,
-and `<scratchpad>/<name>.png` for the check. `--dry-run` prints the
-commands and runs nothing.
+and `<scratchpad>/<name>.png` for the check.
 
-draw.io needs a display, so the command starts Xvfb. If
-`ELECTRON_RUN_AS_NODE` is set, draw.io fails. The VS Code server sets
-this variable, so the command unsets it.
+`--dry-run` prints the commands and runs nothing.
+
+draw.io needs a display, so the command starts Xvfb.
+
+If `ELECTRON_RUN_AS_NODE` is set, draw.io fails. The VS Code server sets
+that variable, so the command unsets it.
 
 - If Xvfb fails, use the Wayland session of the user:
   `WAYLAND_DISPLAY=wayland-1 XDG_RUNTIME_DIR=/run/user/1000` and

@@ -10,8 +10,8 @@ metadata:
 Walk the commits of a branch one at a time. At each commit, the user reviews
 the diff and marks findings.
 
-You fix each finding at once or log it. At the end, the logged fixes go into
-the commits that they belong to.
+You fix each finding at once or log it. At the end, you fold the logged
+fixes into the commits that they belong to.
 
 A call of this skill is the request to run the git commands below. Never
 push.

@@ -12,7 +12,9 @@ with it.
 
 ## Target
 
-- No target given: compare the current branch with its base.
+- No target given: compare the working tree with the base of the current
+  branch, with `git diff <base>`. The diff holds the commits of the branch
+  and the staged and unstaged changes. For the new files, see "New files".
 - A PR number: use `gh pr diff <n>`. GitHub diffs against the PR base
   branch, so a stacked PR shows only its own commits.
 - A branch or commit: diff it against its base.
@@ -22,11 +24,26 @@ with it.
   user whether to include them, because staged files can hold work that
   the user already checked.
 
+## New files
+
+A diff against a commit leaves out the untracked files. To include them
+without a change to the index of the user, mark them in a copy of the
+index:
+
+```bash
+tmp=$(mktemp)
+cp "$(git rev-parse --git-path index)" "$tmp"
+GIT_INDEX_FILE=$tmp git add -N .
+GIT_INDEX_FILE=$tmp git diff --binary <base>
+rm "$tmp"
+```
+
 ## Base
 
 A branch can sit on top of another feature branch. Its merge base with the
-main branch then pulls in the parent's commits too. So use the nearest local
-branch that is an ancestor as the base:
+main branch then pulls in the parent's commits too.
+
+So use the nearest local branch that is an ancestor as the base:
 
 1. List the candidates with `git for-each-ref --merged <branch> refs/heads`.
 2. Drop the branch itself and any branch at the same commit.

@@ -71,10 +71,10 @@ Rules:
 - If the PR sits on another PR, add `stacked on: #<n>` below the issue
   tags.
 - Lead: at most two sentences before `Changes:`.
-- The lead says why. The items say only what changed.
+- Put the reason in the lead. Put only what changed in the items.
 - If the lead has a problem and a solution, put each in its own paragraph.
   If a ticket exists and the PR does what it says, one sentence is enough.
-- If the PR differs from the ticket, the lead says how.
+- If the PR differs from the ticket, say how in the lead.
 - `Changes:`: always present, followed by a blank line.
 - One change per list item. Use a `- ` markdown list. No sub-lists. No blank
   lines between items.
@@ -89,8 +89,8 @@ Rules:
 - Do not explain how the component works.
 - If the PR touches several packages, prefix an item with its package in
   parentheses, for example `(parser): ...`.
-- Leave out behavior, caching, defaults, limits, and reasons. The reviewer
-  reads the diff for those.
+- Leave out of the `Changes:` items: behavior, caching, defaults, limits,
+  and reasons. The reviewer reads the diff for those.
 - No sections for testing, motivation, or screenshots, unless the user asks
   for them.
 - Write package names, paths, and code identifiers in backticks, for

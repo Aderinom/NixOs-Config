@@ -14,7 +14,7 @@ Work through the review of one pull request in three files:
 - The code holds the fixes.
 
 Both files go in `_local/<branch>/`, as the "Local files" rules of
-`~/.claude/rules/workflow.md` say.
+`~/.claude/rules/workflow.md` set.
 
 ## 1. Find the pull request
 
@@ -34,25 +34,29 @@ Run the script from the repository root:
 python3 -I <skill folder>/scripts/review.py pull <owner/repo/pr>
 ```
 
-It writes `_local/<branch>/REVIEW.md` in the layout of step 3. The `pull`
-command also merges: it keeps the R numbers, the topics, and each reply
-that is not sent yet. Run it again after the reviewer answers.
+The script writes `_local/<branch>/REVIEW.md` in the layout of step 3.
+Run it again after the reviewer answers.
+
+On a second run, `pull` merges. It keeps the R numbers, the topics, and
+each reply that is not sent yet.
 
 `pull` also puts each thread on its line of code, in the review
 `<branch>-feedback` of the `util-code-threads` skill, and makes that review
-active. The `FeedbackThreads` class of the script explains how it adds
-only the new comments. A thread without a file and a line stays in
-`REVIEW.md` only.
+active. A thread without a file and a line stays in `REVIEW.md` only.
+
+The docstring of the `FeedbackThreads` class holds how the script adds
+only the new comments.
 
 After each `pull`, tell the user the name of the review.
 
 The script reads Reviewable only. Also read the GitHub inline comments with
-`gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments`. Skip the
-comments that Reviewable mirrors. Add each other comment to `REVIEW.md` by
-hand.
+`gh api --paginate repos/<owner>/<repo>/pulls/<n>/comments`.
+
+Skip the comments that Reviewable mirrors. Add each other comment to
+`REVIEW.md` by hand.
 
 If the CLI fails, use the Reviewable MCP tools instead, and read
-`reviewable://skills/respond-to-review-received` first.
+`reviewable://skills/respond-to-review-feedback` first.
 
 ## 3. Write REVIEW.md
 
@@ -119,9 +123,8 @@ column.
 
 ## 4. Agree on the changes
 
-The user decides each thread at the code, with a reply of `reviewer` in
-the thread, or in chat by R number. Wait for the user before you change
-code.
+The user decides each thread at the code, with a reply in the thread, or
+in chat by R number. Wait for the user before you change code.
 
 Run `list` of the `util-code-threads` script before you act. A reply of the
 user says what to do. A thread without a reply of the user is still open.
@@ -133,7 +136,7 @@ For each open thread, propose one of these in chat, with a recommendation:
 - Ask the reviewer a question.
 - Only acknowledge, for example for a bot comment.
 
-If a chat answer and the state file disagree, ask the user.
+If a chat answer and a thread disagree, ask the user.
 
 ## 5. Write TODO.md
 
@@ -204,6 +207,7 @@ Start the body with `**Draft:**`, so the user tells it apart from a
 published reply.
 
 The user cannot edit a draft. To change a draft, the user replies to it.
+
 Run `list` before you publish, and take each change of the user into the
 reply block in `REVIEW.md`.
 
@@ -221,8 +225,9 @@ instruction to publish.
    `reviewable review publish --pr=<owner/repo/pr>`.
 
 The Reviewable MCP posts as an agent identity, not as the user. The user
-cannot see the drafts of the agent in Reviewable. `REVIEW.md` is the only
-place where the user reads the drafts.
+cannot see the drafts of the agent in Reviewable.
+
+So `REVIEW.md` is the only place where the user reads the drafts.
 
 For a GitHub comment, show the reply and the `gh` command first. Run it
 only after the user says so.

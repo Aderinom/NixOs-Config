@@ -37,18 +37,20 @@ Write each case as one sentence that starts with "should", for example
 
 Split the cases of a unit into two parts:
 
-1. Functions. A case that one call decides goes under that function: the
-   input goes in, and the result or the error comes out.
-2. Mechanisms. A case that time, a sequence of calls, or an internal part
-   decides goes under the mechanism it checks, for example "overlapping
+1. Functions. A case whose result depends on one call goes under that
+   function: the input goes in, and the result or the error comes out.
+2. Mechanisms. A case whose result depends on time, a sequence of calls,
+   or an internal part goes under the mechanism it checks, for example "overlapping
    rounds", "re-auth timer", or "token retry". Name the group after the
    mechanism, so a maintainer who changes it finds its tests.
 
 Write the list as a nested checklist: unit, then the group, then the case.
+
 Mark a case that a test already covers with `[x]`. Mark a group or a unit
 only when a test covers each of its cases.
 
-Show me the list. Wait for my approval before you write a test.
+Show the list to the user. Wait for the approval of the user before you
+write a test.
 
 ## 3. Write the tests
 
@@ -67,7 +69,7 @@ Show me the list. Wait for my approval before you write a test.
 - Test each behavior at the lowest level that shows it. A test of a unit
   that builds other units checks only how it wires them.
 - Put fixtures that several test files share in one testing unit, as the
-  `code-structure` skill says.
+  `code-structure` skill sets.
 - Assert what a caller sees. Assert a log line or a timer count only when
   nothing else shows the effect, and say so in a comment.
 - Do not remove an assertion from a test. If an assertion looks redundant,
@@ -86,21 +88,26 @@ Run the formatter, the type checker, and the tests of the package.
 ## 5. Check the coverage
 
 Run a coverage check on the units you tested, for example
-`vitest run --coverage` or `cargo llvm-cov`. Look for obvious gaps: a
-branch, a function, or an error path that no test reaches. Note each gap
-for step 7, or say why it needs no test, for example dead code.
+`vitest run --coverage` or `cargo llvm-cov`. Look for clear gaps: a
+branch, a function, or an error path that no test reaches.
+
+Note each gap for step 7, or say why it needs no test, for example dead
+code.
 
 ## 6. Run the mutation tool
 
-A mutation tool changes one spot of the code at a time and runs the tests.
-A change that no test catches survives. Use Stryker with its Vitest runner
-in TypeScript, and `cargo mutants` in Rust. Limit the run to the units you
-tested.
+A *mutation tool* changes one spot of the code at a time and runs the
+tests. A change that no test catches survives.
+
+Use Stryker with its Vitest runner in TypeScript, and `cargo mutants` in
+Rust. Limit the run to the units you tested.
 
 With Stryker, add the `json` reporter, and pass the report to
-`scripts/stryker-survivors.py`. It sorts out the text survivors and lists
-the others. If the project logs through its own logger, pass the logger
-call with `--text`.
+`scripts/stryker-survivors.py`. The script sorts out the text survivors
+and lists the others.
+
+If the project logs through its own logger, pass the logger call with
+`--text`.
 
 Sort each survivor into one of three kinds:
 
@@ -116,9 +123,11 @@ happen, or a mechanism test of a race or a timer.
 ## 7. Close the gaps
 
 Show the new cases from steps 5 and 6 as a nested checklist, in the form
-of step 2, with the place and the survivor of each case. Wait for my
-approval. Then write the tests, and prove each one: break the line again,
-for example with `scripts/prove-vitest.py`, and the test must fail.
+of step 2, with the place and the survivor of each case. Wait for the
+approval of the user.
+
+Then write the tests, and prove each one: break the line again, for
+example with `scripts/prove-vitest.py`, and the test must fail.
 
 ## 8. Report
 
@@ -129,6 +138,7 @@ gap with its new test.
 ## Tools that the project does not have
 
 If the project has no coverage or mutation tool, add it only for the run,
-and restore the dependency files afterwards. With pnpm, Stryker cannot
-find its runner by name: pass the absolute path of the runner's entry
-file in `plugins`.
+and restore the dependency files afterwards.
+
+With pnpm, Stryker cannot find its runner by name. Pass the absolute path
+of the runner's entry file in `plugins`.

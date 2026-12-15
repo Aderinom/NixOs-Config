@@ -18,9 +18,10 @@ script header holds the details.
 
 ## The document
 
-The work can span several sessions, so it keeps its state in
-`_local/<branch>/RUSTSEC.md` at the repository root. The file never goes into
-a commit.
+The work can span several sessions, so keep its state in
+`_local/<branch>/RUSTSEC.md` at the repository root.
+
+The file never goes into a commit.
 
 It has these sections, in this order:
 
@@ -33,7 +34,7 @@ It has these sections, in this order:
 - `## GitHub updates`: the comments and closes that wait for the user.
 - `## Hard advisories`: one entry for each hard fix, with a checkbox.
 - `## Breaking and behavior changes`: each change that a user of the code
-  sees, with its commit. The PR description takes them from here.
+  sees, with its commit. Write the PR description from this list.
 - `## Commits`: each commit, with the `Fixes #<n>` lines for its issues.
 
 If you change a cell, run `setclass.py`, or align the table again by hand.
@@ -43,9 +44,10 @@ Write `Proposal:` in an entry until the user decides. Then change it to
 
 ## GitHub updates
 
-A comment or a close on an issue goes out to other people, so the skill
-collects them under `## GitHub updates`. Send the batch only after the user
-releases it.
+A comment or a close on an issue goes out to other people, so collect
+them under `## GitHub updates`.
+
+Send the batch only after the user releases it.
 
 A comment on an issue that stays open has four parts:
 
@@ -94,9 +96,11 @@ A fix breaks a public API if a changed crate reaches it:
 - A public type implements a trait of the crate, for example `ToSchema`.
 - A public signature takes or returns a type of the crate.
 
-This matters if the fix moves the crate to a new major version, or a `0.x`
-crate to a new minor version. It also matters if the fix turns a feature off,
-because a re-export then loses the items behind that feature.
+The break counts if the fix moves the crate to a new major version, or a
+`0.x` crate to a new minor version.
+
+The break also counts if the fix turns a feature off, because a re-export
+then loses the items behind that feature.
 
 The local build compiles only the code for the host platform. After a
 major bump, search the code for `cfg(target_os = …)` and `cfg(windows)`
@@ -104,13 +108,17 @@ branches that use the changed crate, and check them against the new API.
 
 A behavior change is a different result for a caller, a user, or an
 operator. Examples are another log level, a dropped compression format, or
-another file format. The upstream changelog of the crate often names them.
+another file format.
+
+The upstream changelog of the crate often lists them.
 
 ## Long checks
 
-A background shell job stops after 10 minutes. Start a long check detached
-(`nohup setsid`) with its log in your scratchpad. Then wait in the background
-for a marker file that the check writes at its end.
+A background shell job stops after 10 minutes. So start a long check
+detached (`nohup setsid`) with its log in your scratchpad.
+
+Then wait in the background for a marker file that the check writes at its
+end.
 
 Full builds of several workspaces fill the disk fast. Delete each log as soon
 as you have read it.
@@ -186,9 +194,11 @@ Look at each `todo` row in its workspace folder.
   - A parent crate pins the old version.
 
 Set the `Class` of each row. For each hard fix, add an entry under
-`## Hard advisories`. If several rows share one fix, as with many advisories
-on one crate, they share one entry. The entry holds the advisory IDs, the
-workspaces, the crates that pull in the version, and the issues.
+`## Hard advisories`.
+
+If several rows share one fix, as with many advisories on one crate, they
+share one entry. The entry holds the advisory IDs, the workspaces, the
+crates that pull in the version, and the issues.
 
 ## 4. Update the easy ones
 
@@ -220,8 +230,10 @@ workspaces, the crates that pull in the version, and the issues.
 ## 6. Fix the hard ones
 
 Run each entry under `## Hard advisories` as one step of the "Work in steps"
-rule. Start with vulnerabilities, then unsound crates, then unmaintained
-crates. Inside one kind, start with the entry that has the most workspaces.
+rule.
+
+Start with vulnerabilities, then unsound crates, then unmaintained crates.
+Inside one kind, start with the entry that has the most workspaces.
 
 For each entry:
 
@@ -229,8 +241,8 @@ For each entry:
    if the code calls the affected API. Search for the names that the
    advisory gives.
 2. A fix can move a crate to a new major version, or to a new minor version
-   of a `0.x` crate. If it does, read the upstream changelog. Note each behavior change
-   and each break of a public API for the PR description.
+   of a `0.x` crate. If it does, read the upstream changelog. Note each
+   behavior change and each break of a public API for the PR description.
 3. Give the user the options, with a recommendation. The user decides.
    - a. Raise the version requirement in `Cargo.toml`, and fix the code for
      the new API.

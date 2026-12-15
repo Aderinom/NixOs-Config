@@ -16,10 +16,10 @@ code of the colleague to them.
 ## Files
 
 All files go in `_local/<branch>/`, as the "Local files" rules of
-`~/.claude/rules/workflow.md` say.
+`~/.claude/rules/workflow.md` set.
 
 - `DISCUSSIONS.md` holds the discussions that already exist on the PR.
-- `MAP.md` tells the user where to read and what to check.
+- `MAP.md` holds the files for the user to read and what to check in each.
 - `REVIEW.md` holds the new comments, with the keys C1, C2, and so on.
 
 ## 1. Check out the PR
@@ -46,8 +46,7 @@ them under "Done".
 
 ## 3. Map the change
 
-Write `MAP.md` before any finding. It tells the user where to read and
-what to check.
+Write `MAP.md` before any finding.
 
 Keep it under about 30 lines.
 
@@ -79,7 +78,8 @@ If the repository has `.claude/commands/pr-review.md`, follow its steps 1
 to 6 for the PR. Skip its output step, because the findings go to step 5.
 
 If the repository has no such command, run the agent of the `review-own`
-skill. Tell it that the change is not the user's own:
+skill. Tell it that `review-peer` started it, and that the change is not
+the user's own:
 
 - Check the code layout, the comments, and the docs only against the
   project rules.
@@ -165,7 +165,7 @@ If the user asks, fix the typos. Change nothing else.
 
 Publish only when the user says so.
 
-1. Read `REVIEW.md` from the payloads:
+1. Turn `REVIEW.md` into the payloads:
    `python3 -I <skill folder>/scripts/review_md.py parse`. If it stops on
    a state that disagrees with the table, ask the user.
 2. Run the `pull` of step 2 again. If a comment repeats a discussion, list
@@ -185,10 +185,10 @@ Publish only when the user says so.
 
 The GitHub state follows from the dispositions:
 
-| Comments                   | State               |
-| -------------------------- | ------------------- |
-| at least one `blocking`    | `CHANGES_REQUESTED` |
-| only `discussing`          | `COMMENTED`         |
+| Comments                | State               |
+| ----------------------- | ------------------- |
+| at least one `blocking` | `CHANGES_REQUESTED` |
+| only `discussing`       | `COMMENTED`         |
 
 The `github_state` of the `parse` output holds the expected state.
 

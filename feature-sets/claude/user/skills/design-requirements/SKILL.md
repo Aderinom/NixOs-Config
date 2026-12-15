@@ -7,7 +7,7 @@ metadata:
 
 # Requirements analysis
 
-The analysis states what must hold. It does not say how.
+The analysis holds what must be true, not how to get there.
 
 Keep options, mechanisms, and flows out of it until the user agrees on the
 rules.

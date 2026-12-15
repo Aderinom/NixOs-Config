@@ -70,14 +70,14 @@ Each step names the unit that it changes and what it does.
 
 If a step has no observable effect, write that and say what the next step adds.
 
-The `Effect:` lines test the cut of the plan:
+Use the `Effect:` lines to test the cut of the plan:
 
 - If a step needs "and" several times, split it.
 - If the effects of all steps do not reach the goal, a step is missing.
 
 Skip `Effect:` for a mechanical step, such as a move.
 
-`Effect:` is not a test list. The `make-tests` skill agrees on the cases with the user.
+`Effect:` is not a test list. You agree on the cases with the user through the `make-tests` skill.
 
 If the user comments before the cleanup and the review of a step are done, add the comment under the step as `Feedback:`.
 

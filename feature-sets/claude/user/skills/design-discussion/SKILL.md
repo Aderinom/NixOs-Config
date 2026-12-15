@@ -72,7 +72,7 @@ If a fact in a topic doc rests on your own proposal, give it a key with the stat
 
 An *assumption* is a claim that a decision rests on and that nobody checked, for example a platform limit, a date in a law, or a statement of the user about customers.
 
-If a decision rests on an assumption, add it to `QUESTIONS.md` in the same turn, with an `A` key. The topic doc marks it inline, for example `*(assumes: A7)*`.
+If a decision rests on an assumption, add it to `QUESTIONS.md` in the same turn, with an `A` key. Mark it inline in the topic doc, for example `*(assumes: A7)*`.
 
 `QUESTIONS.md` lists the assumptions in a table of their own, below the table of the questions:
 

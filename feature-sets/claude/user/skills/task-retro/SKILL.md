@@ -13,7 +13,9 @@ The retro only proposes changes. Apply a change after the user approves it.
 
 ## 1. Collect the events
 
-If the context holds a summary in place of the full session, read the transcript. The transcript is the newest `.jsonl` file in `~/.claude/projects/<working directory with each / as ->/`. Each line holds one JSON event.
+If the context holds a summary in place of the full session, read the transcript.
+
+The transcript is the newest `.jsonl` file in `~/.claude/projects/<working directory with each / as ->/`. Each line holds one JSON event.
 
 Look for these events:
 
@@ -35,9 +37,9 @@ Give each problem one cause:
 
 - **Missing rule:** no rule or skill covers the case. The fix adds one.
 - **Unclear rule:** the rule allows two readings. The fix rewrites it.
-- **Rule not followed:** the rule was loaded and clear. If the rule sat in a place that you did not read at that moment, the fix moves it. If not, report it with no change.
+- **Rule not followed:** you had the rule loaded, and it was clear. If the rule sat in a place that you did not read at that moment, the fix moves it. If not, report it with no change.
 - **Tool gap:** a script or a skill is missing or fails. The fix adds or repairs it.
-- **Wrong fact:** a doc or a skill states something false. The fix corrects that one place.
+- **Wrong fact:** a doc or a skill holds a false fact. The fix corrects that one place.
 - **One-off:** the problem cannot come back in a later session. No fix.
 
 Name your own errors plainly. A fixed error still counts as a problem.

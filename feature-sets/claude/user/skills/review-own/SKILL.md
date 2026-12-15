@@ -16,6 +16,9 @@ Ask the user about the rest.
 
 Load the `util-diff-target` skill. It finds the change and its base.
 
+If the change is a pull request of someone else, load `review-peer`
+instead. Skip this check if `review-peer` started you.
+
 ## Run in an agent
 
 Run the review in a new agent of type `general-purpose`, not in the main
@@ -42,8 +45,9 @@ warm and a review rebuilds only the crates that the patch touches.
 - Tell it to reset the worktree first: `git checkout --detach --force
   <hash of HEAD>`, then `git clean -fd`.
 - If the target has uncommitted changes, write them to
-  `_local/<branch>/review.patch` with `git diff --binary HEAD`. Tell the
-  agent to apply the patch after the reset.
+  `_local/<branch>/review.patch`, as "New files" of `util-diff-target`
+  sets, with `HEAD` as the base. Tell the agent to apply the patch after
+  the reset.
 - Give the agent the base, the target, the patch, and the path of this
   skill. Tell it to follow the skill.
 - Do not give it your summary of the change or your guess where the bugs
@@ -56,7 +60,7 @@ your own.
 
 ## What to look for
 
-Check in this order. Stop a pass early if it finds nothing.
+Check in this order.
 
 1. Correctness. Wrong logic, off-by-one, unhandled error, missed edge case,
    race, resource leak, broken contract with a caller.
@@ -71,9 +75,6 @@ Check in this order. Stop a pass early if it finds nothing.
    change does not use.
 
 Follow the project rules where they differ from the global rules.
-
-If the change is a pull request of someone else, load `review-peer`
-instead.
 
 ## Kinds
 
