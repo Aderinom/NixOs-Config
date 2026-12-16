@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Writes REVIEW.md from the code threads of a peer review, and reads it back for the publish.
 
-    review_md.py build --pr <n> --topic <id>=<text> ... [--blocking <id>,...] [--dry-run]
+    review_md.py build --pr <n> --topic <thread>=<text> ... [--blocking <thread>,...] [--dry-run]
     review_md.py parse
 
 The model is a `Review` with one `Comment` per open thread.
+
+A comment keeps the key of its thread, such as `T3`, so a thread has one name from the code to the
+publish. The keys of the resolved threads leave gaps.
+
+`--topic` and `--blocking` take the key or the ID of a thread.
 
 `build` reads the threads into the
 model and serializes it to Markdown. `parse` reads the Markdown into the same model and serializes
@@ -17,6 +22,8 @@ The comment text of a thread is the last comment of the user. A thread with a co
 gets the source `user`.
 
 If the user wrote nothing in the thread, the comment text is the first comment of the agent.
+
+`threads.py add` puts the thread key in front of a body. `build` removes that prefix.
 
 `--blocking` sets the state `blocking` for the listed threads. All other threads get
 `discussing`.
@@ -92,7 +99,7 @@ def main():
 
 @dataclass
 class Review:
-    """The review of one pull request: the comments in the order of their keys."""
+    """The review of one pull request: the blocking comments first, then the others by path and line."""
 
     pr: int
     comments: list = field(default_factory=list)
@@ -102,22 +109,24 @@ class Review:
         """Returns the review of the open `threads`, with the blocking comments first."""
         threads = [t for t in threads if t["status"] == "open"]
 
-        # Stop on an ID that names no open thread, because a typo would lose a blocking state.
-        ids = {t["id"] for t in threads}
-        unknown = (blocking | topics.keys()) - ids
+        # Name each thread by its key, also where the caller gave its ID.
+        keys = {t["id"]: t["key"] for t in threads}
+        blocking = {keys.get(ref, ref) for ref in blocking}
+        topics = {keys.get(ref, ref): text for ref, text in topics.items()}
+
+        # Stop on a key that names no open thread, because a typo would lose a blocking state.
+        known = set(keys.values())
+        unknown = (blocking | topics.keys()) - known
         if unknown:
-            sys.exit(f"no open thread has the ID: {', '.join(sorted(unknown))}")
+            sys.exit(f"no open thread has the key or ID: {', '.join(sorted(unknown))}")
 
         # Stop if a thread has no topic, because the first words of a comment make a poor topic.
-        missing = ids - topics.keys()
+        missing = known - topics.keys()
         if missing:
             sys.exit(f"give a --topic for: {', '.join(sorted(missing))}")
 
-        # Order the comments, then number them in that order.
-        comments = [Comment.from_thread(t, root, t["id"] in blocking, topics[t["id"]]) for t in threads]
+        comments = [Comment.from_thread(t, root, t["key"] in blocking, topics[t["key"]]) for t in threads]
         comments.sort(key=lambda c: (c.state != BLOCKING, c.path, c.line))
-        for number, comment in enumerate(comments, 1):
-            comment.key = f"C{number}"
         return Review(pr, comments)
 
     @staticmethod
@@ -188,14 +197,15 @@ class Comment:
 
     @staticmethod
     def from_thread(thread, root, blocking, topic):
-        """Returns the comment of one thread. The caller sets its key."""
-        # The user's last comment replaces the text of the agent.
+        """Returns the comment of one thread, with the key of the thread."""
+        # The user's last comment replaces the text of the agent, which starts with the key.
         by_user = [c for c in thread["comments"] if c["author"] != AGENT]
         body = by_user[-1]["body"] if by_user else thread["comments"][0]["body"]
+        body = body.removeprefix(f"{thread['key']}: ")
 
         start, end = thread["range"]["startLine"], thread["range"]["endLine"]
         return Comment(
-            key="",
+            key=thread["key"],
             path=thread["file"],
             line=start,
             state=BLOCKING if blocking else DISCUSSING,
@@ -239,8 +249,8 @@ class Markdown:
     """The parts of the Markdown format of REVIEW.md."""
 
     TITLE = re.compile(r"^# Review of PR #(\d+)$")
-    HEADING = re.compile(r"^## (C\d+)\. (.+?):(\d+): (.*)$")
-    ROW = re.compile(r"^\| \[(C\d+)\]\s*\|.*\|\s*(\w+)\s*\|\s*(\w+)\s*\|$")
+    HEADING = re.compile(r"^## (T\d+)\. (.+?):(\d+): (.*)$")
+    ROW = re.compile(r"^\| \[(T\d+)\]\s*\|.*\|\s*(\w+)\s*\|\s*(\w+)\s*\|$")
     STATE = re.compile(r"^State: `(\w+)`$")
     PATH = re.compile(r"^`([^`]+)`$")
 
@@ -332,8 +342,8 @@ class Cli:
         build = sub.add_parser("build")
         build.add_argument("--pr", required=True, type=int, help="the number of the pull request")
         build.add_argument("--review", help="the review of the threads (default: <branch>-review)")
-        build.add_argument("--blocking", default="", help="the IDs of the blocking threads, comma-separated")
-        build.add_argument("--topic", action="append", default=[], help="<thread ID>=<topic>, repeatable")
+        build.add_argument("--blocking", default="", help="the keys of the blocking threads, comma-separated")
+        build.add_argument("--topic", action="append", default=[], help="<thread key>=<topic>, repeatable")
         build.add_argument("--dry-run", action="store_true", help="print the Markdown, and write no file")
 
         sub.add_parser("parse")
@@ -347,9 +357,9 @@ class Cli:
 
     @staticmethod
     def pair(item):
-        """Splits `<id>=<text>` into its two parts."""
+        """Splits `<thread>=<text>` into its two parts."""
         if "=" not in item:
-            sys.exit(f"--topic needs <thread ID>=<topic>: {item}")
+            sys.exit(f"--topic needs <thread key>=<topic>: {item}")
         id_, text = item.split("=", 1)
         return id_, text
 

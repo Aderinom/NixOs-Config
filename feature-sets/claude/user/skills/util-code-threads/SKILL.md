@@ -32,7 +32,7 @@ python3 -I <skill folder>/scripts/threads.py <command>
 | Command                             | Does                                                |
 | ----------------------------------- | --------------------------------------------------- |
 | `use <review>`                      | Makes the review active, and creates its log.       |
-| `add <file> <start> [<end>] <body>` | Opens a thread on the lines, and prints its ID.     |
+| `add <file> <start> [<end>] <body>` | Opens a thread on the lines, and prints its key.    |
 | `reply <thread> <body>`             | Adds a comment to the thread.                       |
 | `resolve <thread>`                  | Resolves the thread.                                |
 | `reopen <thread>`                   | Opens the thread again.                             |
@@ -44,6 +44,10 @@ python3 -I <skill folder>/scripts/threads.py <command>
   several lines or with quotes.
 - `add` reads the lines of the file as the snapshot. The extension uses the
   snapshot to find the lines again when the code moves.
+- Each thread has a key, `T1`, `T2`, and so on, in the order of the log.
+  `add` puts the key in front of the body, as in `T3: 🤖 Text.`, so the
+  user sees it in VS Code.
+- `<thread>` is the key or the ID of a thread.
 
 The docstring of the script holds the rule for when a thread waits for us.
 
@@ -63,6 +67,9 @@ The docstring of the script holds the rule for when a thread waits for us.
   a comment of yours, the user replies to it.
 - Run `list` before you act on the threads, so you see each reply of the
   user.
+- In chat, name a thread by its key, a link to its file and line, and its
+  topic in a few words. Never show the ID of a thread: the user cannot look
+  it up.
 
 ## Setup
 

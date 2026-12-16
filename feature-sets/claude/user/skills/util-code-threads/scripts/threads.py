@@ -20,6 +20,12 @@ The extension builds the threads from the log, and it shows only the active revi
 
 A body of `-` reads the text from stdin.
 
+Each thread has a key `T<n>`: `n` is the position of the thread in the log, so the key never
+changes. The extension does not show keys, so `add` puts the key in front of the body, as in
+`T3: 🤖 Text.`. A thread that the user opens in the extension has a key, but no prefix.
+
+`reply`, `resolve`, and `reopen` take the key or the ID of a thread. `add` prints the key.
+
 `list` shows the threads that wait for us: the last comment is not ours, or the last event is a
 reopen. `--all` shows every thread.
 
@@ -46,14 +52,16 @@ def main():
         review.activate()
         print(f"active: {review.name}")
     elif args.command == "add":
-        body = Cli.body(args.body)
+        key = review.next_key()
+        body = f"{key}: {Cli.body(args.body)}"
         end = args.end if args.end is not None else args.start
-        thread = review.add(args.file, args.start, end, body, args.author)
-        print(thread)
+        review.add(args.file, args.start, end, body, args.author)
+        print(key)
     elif args.command == "reply":
-        review.append({"op": "reply", "thread": args.thread, "author": args.author, "body": Cli.body(args.body)})
+        thread = review.thread_id(args.thread)
+        review.append({"op": "reply", "thread": thread, "author": args.author, "body": Cli.body(args.body)})
     elif args.command in ("resolve", "reopen"):
-        review.append({"op": args.command, "thread": args.thread})
+        review.append({"op": args.command, "thread": review.thread_id(args.thread)})
     else:
         review.print_threads(args.all, args.json)
 
@@ -178,6 +186,17 @@ class Review:
         )
         return thread
 
+    def next_key(self):
+        """Returns the key of the next thread that the log gets."""
+        return f"T{len(self.threads()) + 1}"
+
+    def thread_id(self, ref):
+        """Returns the ID of the thread with the key or the ID `ref`, or stops if no thread has it."""
+        for thread in self.threads():
+            if ref in (thread["key"], thread["id"]):
+                return thread["id"]
+        sys.exit(f"no thread has the key or ID {ref} in the review {self.name}")
+
     def append(self, event):
         """Appends `event` to the log, with the current time."""
         event["ts"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -198,9 +217,13 @@ class Review:
 
             op = event.get("op")
             if op == "add_thread":
+                # The extension keeps the first thread of an ID, so the keys count each ID once.
+                if event["id"] in threads:
+                    continue
                 comment = {"id": f"{event['id']}.c1", "author": event["author"], "body": event["body"]}
                 threads[event["id"]] = {
                     "id": event["id"],
+                    "key": f"T{len(threads) + 1}",
                     "file": event["file"],
                     "range": event["range"],
                     "status": "open",
@@ -242,7 +265,7 @@ class Review:
             waiting = thread["waiting"]
             where = f"{thread['file']}:{thread['range']['startLine']}"
             marker = " (waits for us)" if waiting else ""
-            print(f"## {thread['id']} [{thread['status']}] {where}{marker}")
+            print(f"## {thread['key']} [{thread['status']}] {where}{marker}")
             for comment in thread["comments"]:
                 print(f"- {comment['author']}: {comment['body']}")
             print()

@@ -43,14 +43,14 @@ class Workspace(unittest.TestCase):
         return out.stdout.strip()
 
     def add(self, line, body, path=SOURCE, author="agent", end=None):
-        """Opens a thread on `line` of `path`, and returns its ID."""
+        """Opens a thread on `line` of `path`, and returns its key."""
         return self.threads("add", str(self.root / path), str(line), str(end or line), "-", "--author", author, body=body)
 
     def review(self, blocking=(), topics=None):
         """Builds the review, with a topic for each open thread unless `topics` is given."""
         threads = Threads.read(self.root, REVIEW)
         if topics is None:
-            topics = {t["id"]: f"topic {t['id']}" for t in threads if t["status"] == "open"}
+            topics = {t["key"]: f"topic {t['key']}" for t in threads if t["status"] == "open"}
         return Review.from_threads(1, threads, self.root, set(blocking), topics)
 
 
@@ -95,7 +95,7 @@ class ReviewFromThreads(Workspace):
 
         self.assertEqual(states, {1: "blocking", 2: "discussing"})
 
-    def test_should_put_blocking_first_then_sort_by_path_and_line_and_number_them(self):
+    def test_should_put_blocking_first_then_sort_by_path_and_line_and_keep_the_thread_keys(self):
         self.add(9, "🤖 late")
         self.add(2, "🤖 early")
         self.add(1, "🤖 other", path="src/other.rs")
@@ -104,7 +104,31 @@ class ReviewFromThreads(Workspace):
         comments = self.review(blocking=[blocking]).comments
 
         order = [(c.key, c.path, c.line) for c in comments]
-        self.assertEqual(order, [("C1", SOURCE, 15), ("C2", SOURCE, 2), ("C3", SOURCE, 9), ("C4", "src/other.rs", 1)])
+        self.assertEqual(order, [("T4", SOURCE, 15), ("T2", SOURCE, 2), ("T1", SOURCE, 9), ("T3", "src/other.rs", 1)])
+
+    def test_should_leave_a_gap_in_the_keys_where_a_thread_is_resolved(self):
+        self.add(1, "🤖 a")
+        self.threads("resolve", self.add(2, "🤖 b"))
+        self.add(3, "🤖 c")
+
+        keys = [c.key for c in self.review().comments]
+
+        self.assertEqual(keys, ["T1", "T3"])
+
+    def test_should_drop_only_the_key_prefix_of_its_own_thread_from_the_agent_text(self):
+        self.add(1, "🤖 T9: text that names another key")
+
+        [comment] = self.review().comments
+
+        self.assertEqual(comment.body, "🤖 T9: text that names another key")
+
+    def test_should_accept_the_id_of_a_thread_in_place_of_its_key(self):
+        self.add(1, "🤖 a")
+        [thread] = Threads.read(self.root, REVIEW)
+
+        [comment] = self.review(blocking=[thread["id"]], topics={thread["id"]: "by ID"}).comments
+
+        self.assertEqual((comment.key, comment.state, comment.topic), ("T1", "blocking", "by ID"))
 
     def test_should_stop_on_an_id_that_names_no_open_thread(self):
         thread = self.add(1, "🤖 a")
@@ -151,7 +175,7 @@ class ThreadsCode(Workspace):
         self.assertEqual(Threads.code(self.root / "gone.rs", 1, 2), "")
 
 
-def comment(key="C1", line=3, code="line 3", body="🤖 Text.", state="discussing", topic="a topic", source="ai"):
+def comment(key="T1", line=3, code="line 3", body="🤖 Text.", state="discussing", topic="a topic", source="ai"):
     """A comment on `SOURCE`."""
     return Comment(key, SOURCE, line, state, topic, source, body, code)
 
@@ -160,7 +184,7 @@ class ReviewToMarkdown(unittest.TestCase):
     def test_should_write_the_state_path_code_and_body_of_each_comment(self):
         text = Review(1, [comment(state="blocking")]).to_markdown()
 
-        section = text.split("## C1. lib.rs:3: a topic\n", 1)[1]
+        section = text.split("## T1. lib.rs:3: a topic\n", 1)[1]
         self.assertTrue(section.startswith("\nState: `blocking`\n\n`src/lib.rs`\n\n```rust\nline 3\n```\n\n🤖 Text.\n"))
 
     def test_should_leave_out_the_code_block_if_the_code_is_blank(self):
@@ -169,23 +193,23 @@ class ReviewToMarkdown(unittest.TestCase):
         self.assertNotIn("```", text)
 
     def test_should_write_one_link_target_per_comment_to_its_heading(self):
-        text = Review(1, [comment(), comment(key="C2", line=7, topic="other topic")]).to_markdown()
+        text = Review(1, [comment(), comment(key="T2", line=7, topic="other topic")]).to_markdown()
 
         links = text.split("<!-- Links -->\n", 1)[1]
-        self.assertEqual(links.strip().split("\n"), ["[C1]: #c1-librs3-a-topic", "[C2]: #c2-librs7-other-topic"])
+        self.assertEqual(links.strip().split("\n"), ["[T1]: #t1-librs3-a-topic", "[T2]: #t2-librs7-other-topic"])
 
 
 class MarkdownTable(unittest.TestCase):
     def test_should_pad_each_column_to_its_widest_cell(self):
-        lines = Markdown.table(["#", "Topic"], [["[C1]", "x"], ["[C10]", "long topic"]])
+        lines = Markdown.table(["#", "Topic"], [["[T1]", "x"], ["[T10]", "long topic"]])
 
         self.assertEqual(
             lines,
             [
                 "| #     | Topic      |",
                 "| ----- | ---------- |",
-                "| [C1]  | x          |",
-                "| [C10] | long topic |",
+                "| [T1]  | x          |",
+                "| [T10] | long topic |",
             ],
         )
 
@@ -205,9 +229,9 @@ class MarkdownFence(unittest.TestCase):
 class MarkdownSlug(unittest.TestCase):
     def test_should_return_the_github_anchor(self):
         rows = [
-            ("lowercase", "C1. Lib.rs:3: Topic", "c1-librs3-topic"),
-            ("underscore and hyphen kept", "C2. a_b-c.rs:1: x", "c2-a_b-crs1-x"),
-            ("backticks removed", "C3. a.rs:1: `name` doc", "c3-ars1-name-doc"),
+            ("lowercase", "T1. Lib.rs:3: Topic", "t1-librs3-topic"),
+            ("underscore and hyphen kept", "T2. a_b-c.rs:1: x", "t2-a_b-crs1-x"),
+            ("backticks removed", "T3. a.rs:1: `name` doc", "t3-ars1-name-doc"),
         ]
         for label, heading, slug in rows:
             self.assertEqual(Markdown.slug(heading), slug, label)
@@ -220,57 +244,57 @@ def markdown(*sections, table=None):
     parts += [f"| [{key}] | x | x | user | {state} |" for key, state in rows]
     for key, state, line, rest in sections:
         parts += ["", f"## {key}. lib.rs:{line}: topic {key}", "", f"State: `{state}`", "", f"`{SOURCE}`", "", rest]
-    parts += ["", "<!-- Links -->", "", "[C1]: #c1"]
+    parts += ["", "<!-- Links -->", "", "[T1]: #t1"]
     return "\n".join(parts) + "\n"
 
 
 class ReviewFromMarkdown(unittest.TestCase):
     def test_should_read_each_field_of_the_comment(self):
-        text = markdown(("C1", "blocking", 12, "```rust\nline 12\n```\n\n🤖 Body.\n\nSecond paragraph."))
+        text = markdown(("T1", "blocking", 12, "```rust\nline 12\n```\n\n🤖 Body.\n\nSecond paragraph."))
 
         review = Review.from_markdown(text)
 
-        expected = Comment("C1", SOURCE, 12, "blocking", "topic C1", "user", "🤖 Body.\n\nSecond paragraph.", "line 12")
+        expected = Comment("T1", SOURCE, 12, "blocking", "topic T1", "user", "🤖 Body.\n\nSecond paragraph.", "line 12")
         self.assertEqual(review, Review(5, [expected]))
 
     def test_should_keep_a_code_block_that_is_part_of_the_body(self):
         body = "nit:\n\n```rust\n/// Doc.\n```"
-        text = markdown(("C1", "discussing", 1, "```rust\nline 1\n```\n\n" + body))
+        text = markdown(("T1", "discussing", 1, "```rust\nline 1\n```\n\n" + body))
 
         [result] = Review.from_markdown(text).comments
 
         self.assertEqual(result.body, body)
 
     def test_should_stop_and_name_each_comment_whose_state_disagrees_with_the_table(self):
-        sections = [("C1", "discussing", 1, "A."), ("C2", "discussing", 2, "B.")]
-        text = markdown(*sections, table=[("C1", "blocking"), ("C2", "discussing")])
+        sections = [("T1", "discussing", 1, "A."), ("T2", "discussing", 2, "B.")]
+        text = markdown(*sections, table=[("T1", "blocking"), ("T2", "discussing")])
 
         with self.assertRaises(SystemExit) as stop:
             Review.from_markdown(text)
 
-        self.assertIn("C1", str(stop.exception.code))
-        self.assertNotIn("C2", str(stop.exception.code))
+        self.assertIn("T1", str(stop.exception.code))
+        self.assertNotIn("T2", str(stop.exception.code))
 
     def test_should_stop_if_a_comment_has_no_row_in_the_table(self):
-        text = markdown(("C1", "discussing", 1, "A."), table=[("C2", "discussing")])
+        text = markdown(("T1", "discussing", 1, "A."), table=[("T2", "discussing")])
 
         with self.assertRaises(SystemExit) as stop:
             Review.from_markdown(text)
 
-        self.assertIn("C1", str(stop.exception.code))
+        self.assertIn("T1", str(stop.exception.code))
 
     def test_should_stop_if_a_section_has_no_state_or_no_path(self):
         rows = [
-            ("no state", f"## C1. lib.rs:1: t\n\n`{SOURCE}`\n\nBody.\n"),
-            ("no path", "## C1. lib.rs:1: t\n\nState: `discussing`\n\nBody.\n"),
+            ("no state", f"## T1. lib.rs:1: t\n\n`{SOURCE}`\n\nBody.\n"),
+            ("no path", "## T1. lib.rs:1: t\n\nState: `discussing`\n\nBody.\n"),
         ]
         for label, section in rows:
-            text = "| [C1] | x | x | ai | discussing |\n\n" + section
+            text = "| [T1] | x | x | ai | discussing |\n\n" + section
             with self.subTest(label), self.assertRaises(SystemExit):
                 Review.from_markdown(text)
 
     def test_should_stop_if_a_code_block_has_no_closing_fence(self):
-        text = markdown(("C1", "discussing", 1, "```rust\nline 1\n\nBody."))
+        text = markdown(("T1", "discussing", 1, "```rust\nline 1\n\nBody."))
 
         with self.assertRaises(SystemExit):
             Review.from_markdown(text)
@@ -280,7 +304,7 @@ class ReviewToPayloads(unittest.TestCase):
     def test_should_return_the_publish_fields_of_each_comment(self):
         payloads = Review(1, [comment(state="blocking")]).to_payloads()["comments"]
 
-        self.assertEqual(payloads, [{"key": "C1", "path": SOURCE, "line": 3, "disposition": "blocking", "body": "🤖 Text."}])
+        self.assertEqual(payloads, [{"key": "T1", "path": SOURCE, "line": 3, "disposition": "blocking", "body": "🤖 Text."}])
 
     def test_should_return_the_github_state_of_the_dispositions(self):
         rows = [
@@ -288,7 +312,7 @@ class ReviewToPayloads(unittest.TestCase):
             ("only discussing", ["discussing", "discussing"], "COMMENTED"),
         ]
         for label, states, expected in rows:
-            comments = [comment(key=f"C{n}", state=state) for n, state in enumerate(states, 1)]
+            comments = [comment(key=f"T{n}", state=state) for n, state in enumerate(states, 1)]
             self.assertEqual(Review(1, comments).to_payloads()["github_state"], expected, label)
 
 
@@ -314,7 +338,7 @@ class RoundTrip(Workspace):
         self.assertEqual(Review.from_markdown(self.built.to_markdown()), self.built)
 
     def test_should_read_a_line_that_the_user_fixed_in_a_heading(self):
-        text = self.built.to_markdown().replace("## C1. lib.rs:4:", "## C1. lib.rs:5:")
+        text = self.built.to_markdown().replace("## T1. lib.rs:4:", "## T1. lib.rs:5:")
 
         self.assertEqual(Review.from_markdown(text).comments[0].line, 5)
 
@@ -360,7 +384,7 @@ class CommandLine(Workspace):
 
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("# Review of PR #7", out.stdout)
-        self.assertIn("## C1. lib.rs:2: a topic", out.stdout)
+        self.assertIn("## T1. lib.rs:2: a topic", out.stdout)
         self.assertFalse(self.file.exists())
 
     def test_should_stop_on_a_topic_without_an_equals_sign(self):

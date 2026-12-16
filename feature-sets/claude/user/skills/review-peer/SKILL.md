@@ -8,7 +8,7 @@ metadata:
 # Peer review
 
 Review the pull request of a colleague together with the user. The user owns
-the review, so each published comment is in the words of the user.
+the review, so the user decides the text of each published comment.
 
 The rules in `~/.claude/rules/` are private to the user. Do not hold the
 code of the colleague to them.
@@ -20,7 +20,8 @@ All files go in `_local/<branch>/`, as the "Local files" rules of
 
 - `DISCUSSIONS.md` holds the discussions that already exist on the PR.
 - `MAP.md` holds the files for the user to read and what to check in each.
-- `REVIEW.md` holds the new comments, with the keys C1, C2, and so on.
+- `REVIEW.md` holds the new comments. Each comment keeps the key of its
+  thread, such as T3.
 
 ## 1. Check out the PR
 
@@ -126,7 +127,7 @@ Load the `util-code-threads` skill. Run `use <branch>-review`, and tell the user
 the name of the review.
 
 Open one thread for each finding, on the lines that it names. Start each
-body with `🤖`. Then write the finding as the user writes to a colleague:
+body with `🤖`. Then write the finding by `~/.claude/rules/writing.md`:
 
 - First, what goes wrong for a caller, a user, or an operator, in one or
   two sentences.
@@ -196,6 +197,10 @@ Publish only when the user says so.
 6. Create each comment of the `parse` output at the latest revision with
    `review_discussions_create`. Send its `body`, `path`, `line`, and
    `disposition` unchanged, also for `discussing`.
+
+   If a comment sits on a file that the PR does not change, create it
+   without a location. Put the path and the line as the first line of the
+   body.
 7. Run `review_state` directly before the publish. If `files.toReview` is
    0 and no comment is `blocking`, stop and ask the user. See "Approval
    guard" below.

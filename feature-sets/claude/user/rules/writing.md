@@ -49,10 +49,6 @@ Hard rules:
 
 These rules cover everything you write: chat, docs, and code comments.
 
-A review comment that goes out in the user's name follows the user's
-voice: questions, "I think", and one paragraph are fine there. The layout
-rules and the hedging rule do not apply to it.
-
 ## Layout
 
 - Give each thought its own line. Leave a blank line where the topic
