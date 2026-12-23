@@ -28,13 +28,15 @@ Work out a design before the code.
 
 Make something new, such as tests, issues, or a diagram.
 
-| Skill                 | What it does                                                                    |
-| --------------------- | ------------------------------------------------------------------------------- |
-| `make-diagrams`       | Draws a diagram in draw.io and exports it as an editable `.drawio.svg`.         |
-| `make-issues`         | Plans GitHub issues as Markdown drafts, then creates or changes them with `gh`. |
-| `make-pr-description` | Writes a pull request description.                                              |
-| `make-skills`         | Writes or changes a skill and its scripts, then rebuilds this README.           |
-| `make-tests`          | Lists the test cases of a unit, agrees on them, then writes the tests.          |
+| Skill                  | What it does                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| `make-dashboard-shots` | Runs a local Grafana with synthetic Prometheus history, and renders dashboard rows to PNG files for a PR. |
+| `make-diagrams`        | Draws a diagram in draw.io and exports it as an editable `.drawio.svg`.                                   |
+| `make-issues`          | Plans GitHub issues as Markdown drafts, then creates or changes them with `gh`.                           |
+| `make-metrics`         | Sets the help string, the outcome level, and the series of a Prometheus metric.                           |
+| `make-pr-description`  | Writes a pull request description.                                                                        |
+| `make-skills`          | Writes or changes a skill and its scripts, then rebuilds this README.                                     |
+| `make-tests`           | Lists the test cases of a unit, agrees on them, then writes the tests.                                    |
 
 ## code
 
@@ -61,7 +63,9 @@ Review code: your own change, the PR of a colleague, or the comments on your PR.
 
 Helpers that other skills load. You can also call them yourself.
 
-| Skill               | What it does                                                            |
-| ------------------- | ----------------------------------------------------------------------- |
-| `util-code-threads` | Puts comment threads on lines of code in VS Code and reads the replies. |
-| `util-diff-target`  | Finds the change that "the diff" means, with the right base.            |
+| Skill                | What it does                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `util-code-threads`  | Puts comment threads on lines of code in VS Code and reads the replies.                |
+| `util-diff-target`   | Finds the change that "the diff" means, with the right base.                           |
+| `util-gh-stack`      | Opens and keeps a stack of GitHub PRs with gh stack.                                   |
+| `util-review-checks` | Lists what a review looks for, how it proves a finding, and how it sorts the findings. |

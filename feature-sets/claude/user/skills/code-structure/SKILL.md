@@ -40,6 +40,14 @@ a file follows `~/.claude/rules/code-layout.md`.
 - A component is a unit with a role of its own at run time that the
   boundaries reach through the composition root. The core is the component
   that holds the main domain logic.
+- A boundary is a unit that the host or a caller calls into, for example
+  an HTTP API or a CLI.
+- The rules map to the terms of the hexagonal architecture:
+  - The core is the hexagon.
+  - A boundary is a driving adapter. The contract of the component that it
+    calls is a driving port.
+  - An interface that a layer defines for the layers above it to implement
+    is a driven port. Each implementation is a driven adapter, see rule 6.
 
 ## Rules
 
@@ -86,8 +94,14 @@ a file follows `~/.claude/rules/code-layout.md`.
      of its own, named after the concept.
    - A boundary is self-contained: its contract types live inside it. Inner
      code never depends on the boundary's entry points. Entry points only
-     forward calls. Whether inner code may use the contract types is a
-     decision, see "Decisions".
+     translate and forward calls. Whether inner code may use the contract
+     types is a decision, see "Decisions".
+   - A boundary checks only the form of its input: it decodes, parses,
+     and caps the size of what it parses. Each rule about what a caller
+     may do lives in the core, also if the boundary could check it sooner.
+
+     If a cheap check in the boundary saves work, the core owns the rule,
+     and the boundary calls it.
    - A boundary declares its contract types in full, even if they look like
      the contract types of a component. Do not derive them from those
      (`Omit`, `Pick`, `&`), because the boundary translates between its
@@ -109,6 +123,11 @@ a file follows `~/.claude/rules/code-layout.md`.
     function stays internal to its unit, and it exists only for one of
     three reasons: an internal helper, removing duplication, or splitting a
     long function to a readable length.
+
+    A data type holds data and the pure behavior on it, such as parse,
+    render, and compare. A step that runs a process, reads the file
+    system, or calls the network goes to the unit that owns the run, not
+    to the data type.
 11. Back every placement with a reason based on dependencies or ownership.
     If the user refutes the reason, drop the placement.
 12. In Rust, a module with children uses `x/mod.rs`. Prefer `pub` items in

@@ -4,12 +4,17 @@
     python3 tests/review.py
 """
 
+import json
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from review import Thread  # noqa: E402
+from review import FeedbackThreads, Thread  # noqa: E402
 
 PR = "Anapaya/scion/1"
 
@@ -62,6 +67,34 @@ class SuggestionThreadTest(unittest.TestCase):
 
     def test_a_suggestion_of_another_user_is_not_own(self):
         self.assertEqual(thread(suggestion("a", "b")).own_bodies(), set())
+
+
+class FeedbackThreadsSyncTest(unittest.TestCase):
+    """`sync` in a temporary git repository on the branch `topic`."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        subprocess.run(["git", "init", "-q", "-b", "topic", str(self.root)], check=True)
+        self.state = self.root / ".review" / "state.json"
+        self.state.parent.mkdir()
+        self.state.write_text(json.dumps({"active": "other-review"}))
+        self.cwd = os.getcwd()
+        os.chdir(self.root)
+
+    def tearDown(self):
+        os.chdir(self.cwd)
+        shutil.rmtree(self.root)
+
+    def test_should_make_the_feedback_review_active_by_default(self):
+        FeedbackThreads.sync([], self.root)
+
+        self.assertEqual(json.loads(self.state.read_text())["active"], "topic-feedback")
+
+    def test_should_keep_the_active_review_without_activate(self):
+        review = FeedbackThreads.sync([], self.root, activate=False)
+
+        self.assertEqual(review, "topic-feedback")
+        self.assertEqual(json.loads(self.state.read_text())["active"], "other-review")
 
 
 if __name__ == "__main__":

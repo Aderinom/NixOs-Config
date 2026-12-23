@@ -15,7 +15,7 @@ AFK mode starts when the user asks for it. "Return" sets what ends it.
 
 1. Find the goal and the done state in the `TODO.md` of the task or in the request. If you find no clear goal, ask now, before the user leaves.
 2. Create `_local/<branch>/AFK.md` from the template in "Log", with `State: active`.
-3. If the task has a `TODO.md`, set its `Now:` line to "AFK mode, see `AFK.md`".
+3. If the task has a `TODO.md`, set its `Now:` paragraph to "AFK mode, see `AFK.md`".
 4. Tell the user in one line what you do and where the log is. Then start.
 
 If `AFK.md` exists from an earlier run, keep its open items and continue its keys.
@@ -146,7 +146,7 @@ The last message of the run is the report:
 - the blocked actions;
 - the names of the reviews with open threads.
 
-Before the report, update the `Now:` line of `TODO.md`.
+Before the report, update the `Now:` paragraph of `TODO.md`.
 
 ## Return
 

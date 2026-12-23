@@ -112,7 +112,8 @@ Cut or replace these on sight:
 - A crate doc is the entry point for a user of the crate. Its first
   sentence says what the crate does, in words that match its name.
 
-  The next sentence names its main concepts.
+  A reader of the crate doc knows its main concepts before the details.
+  Name them once, in a sentence or in the section headings.
 - Give each concept of a crate a section: what it is and when to use it,
   its main types, a link to its module doc, and a short code example.
 - If the concepts are independent, say that a caller can use each alone.

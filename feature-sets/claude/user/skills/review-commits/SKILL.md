@@ -1,6 +1,6 @@
 ---
 name: review-commits
-description: Walk a branch commit by commit for a review. Stop at each commit, collect the findings of the user from chat and from REVIEW comments in the code, fix each finding at once or log it, and fold the logged fixes into their commits at the end. Use when the user asks to review a branch commit by commit, to walk through the commits of a branch, or to fix things in older commits of a branch.
+description: Walk a branch commit by commit for a review. Stop at each commit, collect the findings of the user from chat, from REVIEW comments in the code, and from code threads, fix each finding at once or log it, and fold the logged fixes into their commits at the end. Use when the user asks to review a branch commit by commit, to walk through the commits of a branch, or to fix things in older commits of a branch.
 metadata:
   summary: Walks a branch commit by commit and folds the fixes into their commits.
 ---
@@ -54,6 +54,10 @@ push.
 1. Show the position, for example `2/6`, the short hash, the title, and
    `git show --stat --format= HEAD`. Note the hash, because steps 6, 8, 11,
    and 12 need it.
+
+   Give a short intro to the commit, in a few sentences. Cover what it
+   changes, why, and how it builds on the earlier commits. Read the diff
+   first, so that each fact comes from the code.
 2. Undo the commit, and keep its content staged:
 
    ```bash
@@ -79,15 +83,19 @@ push.
    ```
 
 5. Wait for the user. The user reads the staged and the unstaged changes in
-   the editor, and marks findings in three ways:
+   the editor, and marks findings in these ways:
    - in chat, with the file and the line;
    - as `REVIEW:` comments in the code, in the comment syntax of the file;
+   - as code threads in the editor (see the `util-code-threads` skill);
    - as a fix in the code, written by the user.
-6. When the user says that the commit is done, list the edits of the review
-   with `git diff <hash>`. The diff compares the working tree with the
-   original commit, so it shows each edit of the stop, and nothing of the
-   commit itself. Each `REVIEW:` line is a marker. Each other change is a
-   fix of the user. Read the file around each edit.
+6. When the user says that the commit is done, collect the findings:
+   - List the edits of the review with `git diff <hash>`. The diff compares
+     the working tree with the original commit, so it shows each edit of the
+     stop, and nothing of the commit itself. Each `REVIEW:` line is a marker.
+     Each other change is a fix of the user. Read the file around each edit.
+   - List the open threads of the active review with `threads.py list` of
+     `util-code-threads`. The diff does not show threads. Read the code
+     around each thread.
 7. Add each finding to the commit section of the log, in one line:
 
    ```markdown
@@ -107,6 +115,9 @@ push.
 9. Remove the markers from the code by an edit. Never restore a file to
    remove a marker, because the restore also drops the fixes of the user and
    the unstaged part of the commit.
+
+   Resolve the thread of each logged finding with `threads.py resolve`, so
+   the next stop lists only new threads.
 10. Fix each `now` finding. Follow the rules for code and text, and run the
     build of the changed crate.
 11. Show the edits of the stop, and wait for the approval of the user:

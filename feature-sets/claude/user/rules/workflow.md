@@ -70,12 +70,23 @@ Give each open decision a key: Q1, Q2, and so on. Use the key in chat, in
 If you answer or remove a decision, keep its key. The other keys then stay
 the same.
 
+## Facts
+
+Before you state a fact about code, config, CI, or data in chat, a thread,
+or a doc, check it in its source. If you cannot check it, mark it as
+unchecked.
+
+Before you say that data is lost, search the places that can hold it: PR
+descriptions, logs, issues, and `_local/`.
+
 ## Local files
 
 Keep each file that is not for the repository in `_local/` at the
 repository root. It holds `TODO.md`, review files, notes, and drafts.
 
 - Put the files of one branch in `_local/<branch>/`.
+- Put the files of a stack in `_local/<stack prefix>/`, the part that the
+  names of its branches share.
 - Put the files of the whole repository directly in `_local/`, for
   example issue drafts.
 
@@ -88,6 +99,9 @@ work ends, without asking. Examples are a backup branch and the worktree of
 an agent.
 
 The review worktrees of the `review-own` skill stay. That skill gives the reason.
+
+`rebase.updateRefs` is on, so a rebase moves each branch in its stack. If a
+backup branch sits in the stack, pass `--no-update-refs`.
 
 ## Edit files
 

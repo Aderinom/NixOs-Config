@@ -34,6 +34,7 @@ python3 -I <skill folder>/scripts/threads.py <command>
 | `use <review>`                      | Makes the review active, and creates its log.       |
 | `add <file> <start> [<end>] <body>` | Opens a thread on the lines, and prints its key.    |
 | `reply <thread> <body>`             | Adds a comment to the thread.                       |
+| `edit <thread> <body>`              | Replaces the body of a comment of the agent.        |
 | `resolve <thread>`                  | Resolves the thread.                                |
 | `reopen <thread>`                   | Opens the thread again.                             |
 | `list [--all]`                      | Shows the threads that wait for us, or all threads. |
@@ -47,7 +48,13 @@ python3 -I <skill folder>/scripts/threads.py <command>
 - Each thread has a key, `T1`, `T2`, and so on, in the order of the log.
   `add` puts the key in front of the body, as in `T3: 🤖 Text.`, so the
   user sees it in VS Code.
+- If a group of threads needs its own keys, pass `--prefix <letter>` to
+  `add`. The keys of the group then count on their own, for example `N1`
+  and `N2` beside `T1` to `T5`.
 - `<thread>` is the key or the ID of a thread.
+- `edit` replaces the first comment by default. Pass `--comment <n>` for
+  comment `n`. In the first comment, `edit` keeps the key in front of the
+  body. `--dry-run` prints the event and writes nothing.
 
 The docstring of the script holds the rule for when a thread waits for us.
 
@@ -65,6 +72,8 @@ The docstring of the script holds the rule for when a thread waits for us.
   pull request, with `--author <name>`.
 - The user can edit only the comments of the author `reviewer`. To correct
   a comment of yours, the user replies to it.
+- If the user asks you to change a comment of yours, replace it with
+  `edit`. Do not post the new text as a reply.
 - Run `list` before you act on the threads, so you see each reply of the
   user.
 - In chat, name a thread by its key, a link to its file and line, and its

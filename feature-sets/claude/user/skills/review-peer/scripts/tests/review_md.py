@@ -42,9 +42,10 @@ class Workspace(unittest.TestCase):
         out = subprocess.run(command, input=body, capture_output=True, text=True, check=True)
         return out.stdout.strip()
 
-    def add(self, line, body, path=SOURCE, author="agent", end=None):
+    def add(self, line, body, path=SOURCE, author="agent", end=None, prefix="T"):
         """Opens a thread on `line` of `path`, and returns its key."""
-        return self.threads("add", str(self.root / path), str(line), str(end or line), "-", "--author", author, body=body)
+        args = [str(self.root / path), str(line), str(end or line), "-", "--author", author, "--prefix", prefix]
+        return self.threads("add", *args, body=body)
 
     def review(self, blocking=(), topics=None):
         """Builds the review, with a topic for each open thread unless `topics` is given."""
@@ -265,6 +266,19 @@ class ReviewFromMarkdown(unittest.TestCase):
 
         self.assertEqual(result.body, body)
 
+    def test_should_read_a_heading_in_a_code_block_as_code(self):
+        rows = [
+            ("in the code of the thread", "```markdown\n## Setup\n```\n\nBody.", "## Setup", "Body."),
+            ("in the body", "```markdown\nline 1\n```\n\nNit:\n\n```markdown\n## Setup\n```", "line 1", "Nit:\n\n```markdown\n## Setup\n```"),
+        ]
+        for label, rest, code, body in rows:
+            text = markdown(("T1", "discussing", 1, rest), ("T2", "discussing", 2, "B."))
+
+            with self.subTest(label):
+                [first, second] = Review.from_markdown(text).comments
+                self.assertEqual((first.code, first.body), (code, body))
+                self.assertEqual(second.key, "T2")
+
     def test_should_stop_and_name_each_comment_whose_state_disagrees_with_the_table(self):
         sections = [("T1", "discussing", 1, "A."), ("T2", "discussing", 2, "B.")]
         text = markdown(*sections, table=[("T1", "blocking"), ("T2", "discussing")])
@@ -336,6 +350,15 @@ class RoundTrip(Workspace):
 
     def test_should_read_the_markdown_back_into_the_same_review(self):
         self.assertEqual(Review.from_markdown(self.built.to_markdown()), self.built)
+
+    def test_should_read_a_key_with_another_prefix_back_and_drop_it_from_the_text(self):
+        key = self.add(12, "🤖 Agent finding.", prefix="N")
+        built = self.review(blocking=[self.blocking, key])
+
+        parsed = Review.from_markdown(built.to_markdown())
+
+        self.assertEqual(parsed, built)
+        self.assertEqual([(c.key, c.body) for c in parsed.comments if c.key == "N1"], [("N1", "🤖 Agent finding.")])
 
     def test_should_read_a_line_that_the_user_fixed_in_a_heading(self):
         text = self.built.to_markdown().replace("## T1. lib.rs:4:", "## T1. lib.rs:5:")

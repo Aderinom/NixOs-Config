@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Pulls the Reviewable discussions of a pull request into REVIEW.md, and posts the replies back.
 
-    review.py pull <owner/repo/pr> [--file <path>] [--open-only]
+    review.py pull <owner/repo/pr> [--file <path>] [--open-only] [--no-use]
     review.py post <owner/repo/pr> [--file <path>]
 
 `pull` writes one section per discussion: the comments, then a reply block.
 
+`pull` also puts the threads on the code, in the review `<branch>-feedback`, and makes that review
+the active one in VS Code.
+
 With `--open-only`, `pull` puts no done thread on the code. A done thread is resolved, or only bots
 wrote in it.
+
+With `--no-use`, `pull` keeps the active review of VS Code.
 
 On a second run, `pull` keeps the R numbers, the topics, and each reply that is not sent yet.
 
@@ -372,13 +377,16 @@ class FeedbackThreads:
     LOCAL_AUTHORS = ("agent", "reviewer")
 
     @staticmethod
-    def sync(threads, repo_root, open_only=False):
+    def sync(threads, repo_root, open_only=False, activate=True):
         """Adds the new threads and comments, and returns the name of the review.
 
         If `open_only` is set, it skips each done thread.
+
+        If `activate` is set, the review becomes the one that VS Code shows.
         """
         review = Review.open(repo_root, git("branch", "--show-current") + "-feedback")
-        review.activate()
+        if activate:
+            review.activate()
         existing = {t["id"]: t for t in review.threads()}
 
         for thread in threads:
@@ -478,7 +486,7 @@ def pull(args):
     print(f"{path}: {len(threads)} threads, {open_count} open")
 
     # The same threads on the code, for VS Code.
-    review = FeedbackThreads.sync(threads, repo_root, args.open_only)
+    review = FeedbackThreads.sync(threads, repo_root, args.open_only, activate=not args.no_use)
     print(f"threads: review {review}")
 
 
@@ -588,6 +596,7 @@ def main():
         command.add_argument("--file", help="the REVIEW.md to use")
         if name == "pull":
             command.add_argument("--open-only", action="store_true", help="put no done thread on the code")
+            command.add_argument("--no-use", action="store_true", help="keep the active review of VS Code")
         command.set_defaults(func=func)
     args = parser.parse_args()
     args.func(args)

@@ -28,9 +28,14 @@
 - Name a function by what it does, not by what it returns: `buildQueries`,
   not `builtQueries`. A getter that only returns held state is the
   exception, for example `currentToken()`.
+- Name a function, a type, or a variable so that a reader who sees only
+  the name at the call site knows what it acts on. A single verb such as
+  `pin` or `check` names the action, but not the object. Add the object:
+  `pin_metadata`, `check_version`.
 
 ## Order of items in a file
 
+- Put one blank line between the license header and the module doc.
 - Give each type its own group: a struct, enum, or type alias, with all
   of its impls. Put one blank line between two groups and no blank line
   inside a group.

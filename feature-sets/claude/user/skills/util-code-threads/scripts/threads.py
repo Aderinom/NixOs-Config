@@ -2,8 +2,9 @@
 """Writes and reads comment threads on code, for the CodeReview.json extension of VS Code.
 
     threads.py use <review>
-    threads.py add <file> <start> [<end>] <body> [--author <name>]
+    threads.py add <file> <start> [<end>] <body> [--author <name>] [--prefix <letter>]
     threads.py reply <thread> <body> [--author <name>]
+    threads.py edit <thread> <body> [--comment <n>] [--dry-run]
     threads.py resolve <thread>
     threads.py reopen <thread>
     threads.py list [--all] [--json]
@@ -20,11 +21,23 @@ The extension builds the threads from the log, and it shows only the active revi
 
 A body of `-` reads the text from stdin.
 
-Each thread has a key `T<n>`: `n` is the position of the thread in the log, so the key never
-changes. The extension does not show keys, so `add` puts the key in front of the body, as in
-`T3: 🤖 Text.`. A thread that the user opens in the extension has a key, but no prefix.
+Each thread has a key `<prefix><n>`, such as `T3`. `n` counts the threads of the prefix in the
+order of the log, so the key never changes.
 
-`reply`, `resolve`, and `reopen` take the key or the ID of a thread. `add` prints the key.
+The prefix is `T`, unless `add --prefix` sets another capital letter.
+
+`add` stores the prefix in the field `keyPrefix` of the event. The extension ignores the field.
+
+The extension does not show keys, so `add` puts the key in front of the body, as in `T3: 🤖 Text.`.
+A thread that the user opens in the extension has a `T` key, but no key in front of the body.
+
+`reply`, `edit`, `resolve`, and `reopen` take the key or the ID of a thread. `add` prints the key.
+
+`edit` replaces the body of comment `n` of the thread, the first comment by default. It appends the
+`edit_comment` event that the extension writes when the user edits a comment.
+
+`edit` changes only a comment of the agent. In the first comment, it keeps the key in front of the
+body. `--dry-run` prints the event and appends nothing.
 
 `list` shows the threads that wait for us: the last comment is not ours, or the last event is a
 reopen. `--all` shows every thread.
@@ -42,6 +55,7 @@ import sys
 from pathlib import Path
 
 AGENT = "agent"
+PREFIX = "T"
 
 
 def main():
@@ -52,14 +66,20 @@ def main():
         review.activate()
         print(f"active: {review.name}")
     elif args.command == "add":
-        key = review.next_key()
+        key = review.next_key(args.prefix)
         body = f"{key}: {Cli.body(args.body)}"
         end = args.end if args.end is not None else args.start
-        review.add(args.file, args.start, end, body, args.author)
+        review.add(args.file, args.start, end, body, args.author, prefix=args.prefix)
         print(key)
     elif args.command == "reply":
         thread = review.thread_id(args.thread)
         review.append({"op": "reply", "thread": thread, "author": args.author, "body": Cli.body(args.body)})
+    elif args.command == "edit":
+        event = review.edit_event(args.thread, args.comment, Cli.body(args.body))
+        if args.dry_run:
+            print(json.dumps(event, ensure_ascii=False))
+        else:
+            review.append(event)
     elif args.command in ("resolve", "reopen"):
         review.append({"op": args.command, "thread": review.thread_id(args.thread)})
     else:
@@ -85,11 +105,18 @@ class Cli:
         add.add_argument("end", type=int, nargs="?")
         add.add_argument("body")
         add.add_argument("--author", default=AGENT)
+        add.add_argument("--prefix", default=PREFIX, type=Cli.prefix)
 
         reply = sub.add_parser("reply")
         reply.add_argument("thread")
         reply.add_argument("body")
         reply.add_argument("--author", default=AGENT)
+
+        edit = sub.add_parser("edit")
+        edit.add_argument("thread")
+        edit.add_argument("body")
+        edit.add_argument("--comment", type=int, default=1, help="the number of the comment (default: 1)")
+        edit.add_argument("--dry-run", action="store_true", help="print the event and append nothing")
 
         for command in ("resolve", "reopen"):
             sub.add_parser(command).add_argument("thread")
@@ -109,6 +136,13 @@ class Cli:
         """Returns `text`, or the text on stdin if `text` is `-`."""
         if text == "-":
             return sys.stdin.read().rstrip("\n")
+        return text
+
+    @staticmethod
+    def prefix(text):
+        """Returns `text` if it is one capital letter, the prefix of a thread key."""
+        if len(text) != 1 or not "A" <= text <= "Z":
+            raise argparse.ArgumentTypeError(f"a key prefix is one capital letter, not {text!r}")
         return text
 
 
@@ -156,10 +190,12 @@ class Review:
         tmp.write_text(json.dumps({"active": self.name}, indent=2))
         os.replace(tmp, state)
 
-    def add(self, file, start, end, body, author, thread=None):
+    def add(self, file, start, end, body, author, thread=None, prefix=PREFIX):
         """Opens a thread on lines `start` to `end` of `file`, and returns its ID.
 
         Without `thread`, the thread gets a random ID.
+
+        The key of the thread starts with `prefix`.
         """
         # The path relative to the workspace root, as the extension stores it.
         path = Path(file)
@@ -173,22 +209,28 @@ class Review:
         snapshot = "\n".join(lines[start - 1 : end])
 
         thread = thread or "t_" + "".join(random.choices("0123456789abcdefghijklmnopqrstuvwxyz", k=7))
-        self.append(
-            {
-                "op": "add_thread",
-                "id": thread,
-                "file": rel,
-                "range": {"startLine": start, "endLine": end},
-                "snapshot": snapshot,
-                "author": author,
-                "body": body,
-            }
-        )
+        event = {
+            "op": "add_thread",
+            "id": thread,
+            "file": rel,
+            "range": {"startLine": start, "endLine": end},
+            "snapshot": snapshot,
+            "author": author,
+            "body": body,
+        }
+
+        # If the prefix is the default, the event keeps the shape that the extension writes.
+        if prefix != PREFIX:
+            event["keyPrefix"] = prefix
+
+
+        self.append(event)
         return thread
 
-    def next_key(self):
-        """Returns the key of the next thread that the log gets."""
-        return f"T{len(self.threads()) + 1}"
+    def next_key(self, prefix=PREFIX):
+        """Returns the key of the next thread with `prefix` that the log gets."""
+        count = sum(1 for thread in self.threads() if thread["key"].startswith(prefix))
+        return f"{prefix}{count + 1}"
 
     def thread_id(self, ref):
         """Returns the ID of the thread with the key or the ID `ref`, or stops if no thread has it."""
@@ -196,6 +238,26 @@ class Review:
             if ref in (thread["key"], thread["id"]):
                 return thread["id"]
         sys.exit(f"no thread has the key or ID {ref} in the review {self.name}")
+
+    def edit_event(self, ref, number, body):
+        """Returns the event that sets the body of comment `number` of the thread `ref` to `body`.
+
+        Stops if the thread has no such comment, or if the comment is not of the agent.
+        """
+        thread = next((t for t in self.threads() if ref in (t["key"], t["id"])), None)
+        if thread is None:
+            sys.exit(f"no thread has the key or ID {ref} in the review {self.name}")
+        if not 1 <= number <= len(thread["comments"]):
+            sys.exit(f"{thread['key']} has no comment {number}")
+        comment = thread["comments"][number - 1]
+        if comment["author"] != AGENT:
+            sys.exit(f"comment {number} of {thread['key']} is of {comment['author']}, not of the agent")
+
+        # `add` puts the key in front of the first comment, so the edit keeps it there.
+        if number == 1:
+            body = f"{thread['key']}: {body}"
+
+        return {"op": "edit_comment", "comment": comment["id"], "body": body}
 
     def append(self, event):
         """Appends `event` to the log, with the current time."""
@@ -207,6 +269,7 @@ class Review:
     def threads(self):
         """Builds the threads from the log, the way the extension does."""
         threads = {}
+        counts = {}
         lines = self.log.read_text().splitlines() if self.log.exists() else []
         for line in lines:
             # The extension also skips a line that does not parse.
@@ -220,10 +283,12 @@ class Review:
                 # The extension keeps the first thread of an ID, so the keys count each ID once.
                 if event["id"] in threads:
                     continue
+                prefix = event.get("keyPrefix", PREFIX)
+                counts[prefix] = counts.get(prefix, 0) + 1
                 comment = {"id": f"{event['id']}.c1", "author": event["author"], "body": event["body"]}
                 threads[event["id"]] = {
                     "id": event["id"],
-                    "key": f"T{len(threads) + 1}",
+                    "key": f"{prefix}{counts[prefix]}",
                     "file": event["file"],
                     "range": event["range"],
                     "status": "open",

@@ -6,8 +6,8 @@
 
 The model is a `Review` with one `Comment` per open thread.
 
-A comment keeps the key of its thread, such as `T3`, so a thread has one name from the code to the
-publish. The keys of the resolved threads leave gaps.
+A comment keeps the key of its thread, such as `T3` or `N2`, so a thread has one name from the code
+to the publish. The keys of the resolved threads leave gaps.
 
 `--topic` and `--blocking` take the key or the ID of a thread.
 
@@ -249,8 +249,8 @@ class Markdown:
     """The parts of the Markdown format of REVIEW.md."""
 
     TITLE = re.compile(r"^# Review of PR #(\d+)$")
-    HEADING = re.compile(r"^## (T\d+)\. (.+?):(\d+): (.*)$")
-    ROW = re.compile(r"^\| \[(T\d+)\]\s*\|.*\|\s*(\w+)\s*\|\s*(\w+)\s*\|$")
+    HEADING = re.compile(r"^## ([A-Z]\d+)\. (.+?):(\d+): (.*)$")
+    ROW = re.compile(r"^\| \[([A-Z]\d+)\]\s*\|.*\|\s*(\w+)\s*\|\s*(\w+)\s*\|$")
     STATE = re.compile(r"^State: `(\w+)`$")
     PATH = re.compile(r"^`([^`]+)`$")
 
@@ -280,14 +280,27 @@ class Markdown:
 
     @staticmethod
     def sections(lines):
-        """Yields the lines of each comment section, from its heading to the next one."""
+        """Yields the lines of each comment section, from its heading to the next one.
+
+        A `## ` line inside a code block is code, not a heading.
+        """
         chunk = None
+        fence = None
         for line in lines:
-            if line.startswith("## ") or line == "<!-- Links -->":
+            # Start a section at a heading outside a code block.
+            if fence is None and (line.startswith("## ") or line == "<!-- Links -->"):
                 if chunk:
                     yield chunk
                 chunk = [line] if Markdown.HEADING.match(line) else None
-            elif chunk is not None:
+                continue
+
+            # Track the code block that the line opens or closes.
+            if fence is None and (m := re.match(r"^(`{3,})", line)):
+                fence = m.group(1)
+            elif fence is not None and line.strip() == fence:
+                fence = None
+
+            if chunk is not None:
                 chunk.append(line)
 
         if chunk:

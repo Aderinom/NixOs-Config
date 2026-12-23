@@ -21,7 +21,7 @@ If the design does not stay, they go to the local folder that `workflow.md` sets
 
 | File           | Holds                                                                                       |
 | -------------- | ------------------------------------------------------------------------------------------- |
-| `TODO.md`      | The goal, the Now line, the steps, the later topics, and an index of the docs               |
+| `TODO.md`      | The goal, the Now paragraph, the steps, the later topics, and an index of the docs          |
 | `QUESTIONS.md` | Each question, decision, and assumption, as the review file of `task-flow`                  |
 | Topic docs     | One doc per topic: what is decided, and how it works. Folders per area, as the user agrees. |
 
@@ -129,7 +129,7 @@ A fact that you state from memory is an assumption, not a checked fact.
 - Check that each decision of the chat is in `QUESTIONS.md`, and that its topic doc shows it.
 - Name the items with the state `skipped` or `proposed`, by key and short form.
 - Check that each claim you stated from memory in this session has an `A` key.
-- Update the Now line of `TODO.md`.
+- Update the Now paragraph of `TODO.md`.
 
 ## Disagreement
 

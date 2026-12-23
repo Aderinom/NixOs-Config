@@ -58,9 +58,11 @@ Leave out a section that has no content.
 
 ### Now
 
-One line holds the step, its state in `workflow.md`, and what blocks it. Example: "Step 2 done in `abc123`. Waiting for your answers on threads 3 and 5."
+One paragraph of at most two sentences holds the step, its state in `workflow.md`, and what blocks it. Example: "Step 2 done in `abc123`. Waiting for your answers on threads 3 and 5."
 
-Update the line before each stop. If the line is stale, the next session does the wrong work.
+Put other state under Facts.
+
+Update the paragraph before each stop. If the paragraph is stale, the next session does the wrong work.
 
 ### Steps
 
@@ -88,6 +90,8 @@ When a step ends, tick it and add `Result:` with the commit.
 ### Decisions
 
 Each decision keeps its key, as `workflow.md` sets. It holds the question, the choice, and the reason.
+
+If a doc comment in the code holds the reason, the decision points at that doc and does not repeat the reason.
 
 Add a `Turned down:` line for each option that lost, with its reason. A letter such as "(b)" alone is useless in a new session, because the options are gone.
 

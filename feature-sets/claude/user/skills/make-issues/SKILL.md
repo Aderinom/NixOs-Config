@@ -51,7 +51,7 @@ tree is a set of drafts like any other.
 - Nest freely. An issue can have sub-issues, and a sub-issue can have
   sub-issues of its own. Do not repeat a task in more than one issue.
 - If work is already complete but not tracked, keep it in the issue that it
-  belongs to, as a checked item.
+  belongs to, as a checked item of the definition of done.
 
 ## 3. Write the drafts
 
@@ -98,11 +98,11 @@ One or two sentences.
 
 ## Scope
 
-- [x] Work that is complete.
-- [ ] Work that is open.
+- A requirement that the work meets.
 
 ## Definition of done
 
+- [x] A condition that the work meets already.
 - [ ] A condition that a reviewer can check.
 ```
 
@@ -143,10 +143,10 @@ One or two sentences.
 - `apply` uploads each local image with `gh --attach`, which needs gh
   2.99.0 or newer. Then it writes the URL of the upload into the draft.
 - An image can sit next to the drafts or outside their folder.
-- Write the scope as requirements. A checked item is a requirement that the
-  work meets, not a record of what somebody did.
-- Use a checkbox only for a task. Write facts, findings, and context as
-  plain bullets, without `[ ]` or `[x]`.
+- Write the scope as requirements, in plain bullets without `[ ]` or `[x]`.
+- Use a checkbox only in the definition of done, so that the issue has one
+  list to tick off. A checked item is a condition that the work meets, not
+  a record of what somebody did.
 - If an item has a choice between options, put each option in a sub-bullet
   without a checkbox. Label the options `a.`, `b.`, `c.`.
 - If an item holds several facts, write a short lead line and put each fact
