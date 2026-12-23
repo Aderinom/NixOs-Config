@@ -6,7 +6,8 @@
   programs.delta.enableGitIntegration = true;
 
   programs.git.ignores = [
-    "_local/"
+    # No trailing slash, so the pattern also matches a symlink to a shared _local folder.
+    "_local"
     # The comment threads of the CodeReview.json extension, see the util-code-threads skill.
     ".review/"
     "**/.claude/settings.local.json"
